@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Esse é meu servidor caseiro. É o PC antigo do meu pai que eu transformei em servidor com Arch Linux, e acabou tendo bem mais coisa do que eu planejava: as fotos da família, filmes e séries, gerenciador de senhas, um servidor de Minecraft pros amigos, meu site, e também o site e a nuvem de arquivos da [Miracolo Transportes](https://miracolotransportes.com).
+Esse é meu servidor caseiro. É o PC antigo do meu pai que eu transformei em servidor com Arch Linux, e acabou tendo bem mais coisa do que eu planejava: as fotos da família, filmes e séries, gerenciador de senhas, um servidor de Minecraft pros meus cunhados jogarem com seus amigos, meu site, e também o site e a nuvem de arquivos da [Miracolo Transportes](https://miracolotransportes.com).
 
 Não tenho acesso ao roteador, então nada aqui usa redirecionamento de porta. Tudo sai por túneis (explico melhor lá embaixo).
 
@@ -105,6 +105,5 @@ Se quiser usar algum: copia a pasta, `cp .env.example .env`, preenche, `docker c
 
 - [ ] **Backup.** Ainda não tenho de verdade, só os snapshots do Minecraft, e eles ficam nos mesmos discos. Primeiro preciso comprar outro HD, depois o plano é restic com uma cópia local e uma fora de casa.
 - [ ] Muita porta de administração ainda tá em `0.0.0.0`. Quero prender só na Tailscale ou no localhost
-- [ ] Parar de usar `:latest` em tudo
 - [ ] Algum alerta quando um serviço ou disco morrer (Uptime Kuma ou ntfy)
 - [ ] Gabinete novo
