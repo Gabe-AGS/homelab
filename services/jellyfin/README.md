@@ -1,6 +1,6 @@
 # Jellyfin
 
-My own Netflix: movies, series and anime from the HDD pool, streamed to the TV, phones and browsers.
+My own Netflix: movies, series and anime from the HDD pool. It is public through Cloudflare Tunnel so my family and friends can watch too, with fail2ban watching for failed logins.
 
 | | |
 | --- | --- |

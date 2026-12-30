@@ -72,9 +72,10 @@ Around 29 Docker containers, plus a few things installed directly on the system 
 
 **Keeping it all running**
 - [Glance](services/glance) for the dashboard (the screenshot at the top)
-- Pi-hole as DNS for the house and for the tailnet. It's blocking about 17% of ~84k queries a day
+- Pi-hole as the DNS for all my devices, at home and on the tailnet, so ads get blocked everywhere without installing anything on each device. It blocks about 17% of ~84k queries a day
 - [cloudflared](services/cloudflared), Tailscale, Cockpit
-- fail2ban for SSH, and smartd to keep an eye on the disks
+- fail2ban with 7 jails: SSH, Jellyfin, Jellyseerr, Caddy, Pi-hole, qBittorrent and MariaDB. Jellyfin and Jellyseerr matter most since they are public for my family and friends
+- smartd to keep an eye on the disks
 
 ## Screenshots
 
