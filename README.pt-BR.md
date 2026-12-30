@@ -90,7 +90,7 @@ Borrei IPs, IDs e qualquer coisa privada.
 
 ## Sobre as configs
 
-Cada pasta em `services/` tem o `docker-compose.yml` que eu uso de verdade. Não tem senha nenhuma aqui. Cada um lê os segredos de um arquivo `.env`, e o `.env.example` mostra quais variáveis precisa. IPs e nomes privados viraram coisas tipo `TAILSCALE_IP` e `example.com`.
+Cada pasta em `services/` tem o `docker-compose.yml` que eu uso de verdade e um README curto (em inglês) explicando o serviço e o que tem de interessante na config. Não tem senha nenhuma aqui. Cada um lê os segredos de um arquivo `.env`, e o `.env.example` mostra quais variáveis precisa. IPs e nomes privados viraram coisas tipo `TAILSCALE_IP` e `example.com`.
 
 Se quiser usar algum: copia a pasta, `cp .env.example .env`, preenche, `docker compose up -d`.
 

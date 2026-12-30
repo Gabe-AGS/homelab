@@ -90,7 +90,7 @@ I blurred IPs, IDs and anything private.
 
 ## About the configs
 
-Every folder in `services/` has the `docker-compose.yml` I actually use. There are no passwords in here. Each one reads its secrets from a `.env` file, and the `.env.example` shows which variables you need. IPs and private hostnames got swapped for things like `TAILSCALE_IP` and `example.com`.
+Every folder in `services/` has the `docker-compose.yml` I actually use, plus a short README about what the service does and anything interesting in its config. There are no passwords in here. Each one reads its secrets from a `.env` file, and the `.env.example` shows which variables you need. IPs and private hostnames got swapped for things like `TAILSCALE_IP` and `example.com`.
 
 If you want to use one: copy the folder, `cp .env.example .env`, fill it in, `docker compose up -d`.
 
