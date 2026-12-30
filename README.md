@@ -2,7 +2,7 @@
 
 [Português](README.pt-BR.md)
 
-This is my home server. It's my dad's old PC that I turned into a server running Arch Linux, and it ended up with way more stuff on it than I planned: our family photos, movies and series, a password manager, a Minecraft server for my friends, my website, and also the website and file cloud for [Miracolo Transportes](https://miracolotransportes.com).
+This is my home server. It's my dad's old PC that I turned into a server running Arch Linux, and it ended up with way more stuff on it than I planned: our family photos, movies and series, a password manager, a Minecraft server for my in-laws to play with their, my website, and also the website and file cloud for [Miracolo Transportes](https://miracolotransportes.com).
 
 I don't have access to the router, so nothing here uses port forwarding. Everything goes out through tunnels (more on that below).
 
@@ -105,6 +105,5 @@ If you want to use one: copy the folder, `cp .env.example .env`, fill it in, `do
 
 - [ ] **Backups.** I don't really have any yet, just the Minecraft snapshots, and those sit on the same disks. I need to buy another HDD first, then the plan is restic with one local copy and one offsite.
 - [ ] A lot of admin ports are still on `0.0.0.0`. I want to bind them to Tailscale or localhost only
-- [ ] Stop using `:latest` everywhere
 - [ ] Some kind of alert when a service or disk dies (Uptime Kuma or ntfy)
 - [ ] New case
