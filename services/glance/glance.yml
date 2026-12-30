@@ -1,0 +1,328 @@
+# ============================================================
+# GLANCE DASHBOARD — homeserver
+# ============================================================
+
+server:
+  port: 8080
+  assets-path: /app/assets
+
+theme:
+  background-color: 210 20 8
+  primary-color: 212 100 50
+  positive-color: 140 70 40
+  negative-color: 4 78 57
+  contrast-multiplier: 2
+
+branding:
+  hide-footer: true
+
+pages:
+  # ── PAGE 1: HOME ─────────────────────────────────────────
+  - name: Home
+    hide-desktop-navigation: true
+    head-widgets: 
+      - type: search
+        hide-header: true
+        search-engine: http://TAILSCALE_IP:8097/search?q=
+        new-tab: true
+        bangs:
+        - title: YouTube
+          shortcut: "!yt"
+          url: https://www.youtube.com/results?search_query={QUERY}
+
+    columns:
+      # ── LEFT COLUMN ──────────────────────────────────────
+      - size: small
+        widgets:          
+
+          - type: clock
+            hide-title: true
+            hour-format: 24h
+
+          - type: weather
+            location: Recife, Brazil
+            units: metric
+            hour-format: 24h
+
+          - type: calendar
+            first-day-of-week: monday
+
+          - type: to-do
+
+          - type: bookmarks
+            title: Scripts
+            groups:
+            - links:
+              - title: Docker updater
+                url: http://TAILSCALE_IP:8890/update
+                icon: si:docker
+ 
+      # ── MIDDLE COLUMN ────────────────────────────────────
+      - size: full
+        widgets:
+          - type: monitor
+            title: Todos os Serviços
+            sites:
+              - title: Console
+                url: https://TAILSCALE_IP:9090
+                allow-insecure: true
+                icon: si:archlinux
+              - title: Jellyfin
+                url: http://TAILSCALE_IP:8096
+                icon: si:jellyfin
+              - title: Jellyseerr
+                url: http://TAILSCALE_IP:5055
+                icon: di:jellyseerr
+              - title: Radarr
+                url: http://TAILSCALE_IP:7878
+                icon: si:radarr
+              - title: Sonarr
+                url: http://TAILSCALE_IP:8989
+                icon: si:sonarr
+              - title: Lidarr
+                url: http://TAILSCALE_IP:8686
+                icon: di:lidarr
+              - title: Prowlarr
+                url: http://TAILSCALE_IP:9696
+                icon: di:prowlarr
+              - title: qBittorrent
+                url: http://TAILSCALE_IP:8080
+                icon: si:qbittorrent
+              - title: Immich
+                url: http://TAILSCALE_IP:2283
+                icon: si:immich
+              - title: Navidrome
+                url: http://TAILSCALE_IP:4533
+                icon: di:navidrome
+              - title: Mealie
+                url: http://TAILSCALE_IP:9925
+                icon: si:mealie
+              - title: Vaultwarden
+                url: https://primoboyz.your-tailnet.ts.net:8087
+                check-url: http://vaultwarden/alive
+                icon: si:bitwarden
+              - title: Aurral
+                url: http://TAILSCALE_IP:3030
+                icon: di:lidarr
+              - title: Pihole
+                url: http://TAILSCALE_IP/admin/
+                icon: si:pihole
+              - title: Caddy
+                url: http://TAILSCALE_IP:8444
+                icon: si:caddy
+              - title: BentoPDF
+                url: http://TAILSCALE_IP:3183
+                icon: si:pagekit
+              - title: SearXNG
+                url: http://primoboyz.your-tailnet.ts.net:8097
+                check-url: http://searxng:8080/healthz
+                icon: si:searxng
+              - title: projetobr.com
+                url: https://projetobr.com
+                icon: si:wordpress
+              - title: Miracolo Transportes
+                url: https://miracolotransportes.com
+                icon: si:wordpress
+              - title: Cloudflare Tunnel
+                url: https://pdf.example.com
+                icon: si:cloudflare
+              - title: Listmonk
+                url: https://news.example.com/
+                check-url: https://news.example.com/public/static/style.css
+                icon: si:mailchimp
+              - title: Copyparty
+                url: https://arquivos.example.com
+                check-url: http://copyparty:3923/
+                icon: si:files
+              - title: Filebrowser
+                url: http://TAILSCALE_IP:8091
+                icon: si:files
+              - title: Nextcloud
+                url: https://nuvem.example.com
+                check-url: http://nextcloud_app/status.php
+                icon: si:nextcloud
+
+          - type: custom-api
+            title: Minecraft
+            url: http://TAILSCALE_IP:8889/minecraft/status.json
+            cache: 30s
+            template: |
+              <p>{{ .JSON.String "state" }}</p>
+              <p>{{ .JSON.String "players" }}</p>
+          - type: bookmarks
+            title: Minecraft server
+            groups:
+              - title:
+                links:
+                - title: status
+                  url: http://TAILSCALE_IP:8889/minecraft/status
+                  icon: si:steam
+              - title:
+                links:
+                - title: Start server
+                  url: http://TAILSCALE_IP:8889/minecraft/start
+                  icon: si:libretube
+              - title:
+                links:
+                - title: Stop server
+                  url: http://TAILSCALE_IP:8889/minecraft/stop
+                  icon: si:citrix
+          - type: bookmarks
+            title: Valheim  server
+            groups:
+              - title:
+                links:
+                - title: status
+                  url: http://TAILSCALE_IP:8889/valheim/status
+                  icon: si:steam
+              - title:
+                links:
+                - title: Start server
+                  url: http://TAILSCALE_IP:8889/valheim/start
+                  icon: si:libretube
+              - title:
+                links:
+                - title: Stop server
+                  url: http://TAILSCALE_IP:8889/valheim/stop
+                  icon: si:citrix
+              
+          - type: videos
+            title: YouTube
+            channels:
+              - UC-lHJZR3Gqxm24_Vd_AJ5Yw  # PewDiePie
+              - UCq6VFHwMzcMXbuKyG7SQYIg  # penguinz0
+              - UC6ktP3PLU5sAJxN9Rb0TALg  # MikeShake
+              - UCT6AJiTYspOILBK3hMWEq2g  # Switch and Click
+              - UCJLZe_NoiG0hT7QCX_9vmqw  # I did a thing
+
+          - type: bookmarks
+            title: Links Rápidos
+            groups:
+              - title:        
+                links:
+                - title: cloudflare
+                  url: https://dash.cloudflare.com
+                  icon: si:cloudflare
+              - title:           
+                links:
+                - title: ProtonMail
+                  url: https://mail.proton.me
+                  icon: si:protonmail
+              - title:       
+                links:
+                - title: Github
+                  url: https://github.com
+                  icon: si:github
+              - title:       
+                links:
+                - title: Claude
+                  url: https://claude.ai
+                  icon: si:claude
+              - title:
+                links:
+                - title: DuckDuckGo
+                  url: https://duckduckgo.com
+                  icon: si:duckduckgo
+              - title:
+                links:
+                - title: Tailscale
+                  url: https://login.tailscale.com/admin
+                  icon: si:tailscale 
+
+      # ── RIGHT COLUMN ─────────────────────────────────────
+      - size: small
+        widgets:
+          - type: dns-stats
+            title: DNS Stats
+            service: pihole-v6
+            url: http://TAILSCALE_IP
+            password: ${PIHOLE_PASSWORD}
+
+          - type: server-stats
+            servers:
+              - type: local
+                name: primoboyz
+                hide-mountpoints-by-default: true
+                mountpoints:
+                  "/host-root":
+                    name: Ssd
+                    hide: false
+                  "/host-storage":
+                    name: HDDs (mergerfs)
+                    hide: false
+          
+          - type: custom-api
+            title: Epic Games Free Games
+            style: horizontal-list
+            cache: 1h
+            url: https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=en&country=US&allowCountries=US
+            template: |
+              <div>
+                {{ if eq .Response.StatusCode 200 }}
+                  <div class="horizontal-cards-2">
+                    {{ range .JSON.Array "data.Catalog.searchStore.elements" }}
+                      {{ $price := .String "price.totalPrice.discountPrice" }}
+                      {{ $hasPromo := gt (len (.Array "promotions.promotionalOffers")) 0 }}
+                      {{ if and $hasPromo (eq $price "0") }}
+                        {{ $gamePage := .String "productSlug" }}
+                        {{ if gt (len (.Array "offerMappings")) 0 }}
+                          {{ $gamePage = .String "offerMappings.0.pageSlug" }}
+                        {{end }}
+                        <a href="https://store.epicgames.com/en-US/p/{{ $gamePage }}" target="_blank" class="card">
+                          {{ $title := .String "title" }}
+                          {{ range .Array "keyImages" }}
+                            {{ if eq (.String "type") "OfferImageWide" }}
+                              <img src="{{ .String "url" }}" alt="{{ $title }}" style="width: 100%; max-width: 300px; height: 150px; object-fit: cover; border-radius: var(--border-radius);">
+                            {{ end }}
+                          {{ end }}
+                          <div class="card-content">
+                            <span class="size-base color-primary">{{ $title }}</span><br>
+                            <span class="size-h5 color-subdue">
+                              {{ if $hasPromo }}
+                                {{ $promotions := .Array "promotions.promotionalOffers" }}
+                                {{ if gt (len $promotions) 0 }}
+                                  {{ $firstPromo := index $promotions 0 }}
+                                  {{ $offers := $firstPromo.Array "promotionalOffers" }}
+                                  {{ if gt (len $offers) 0 }}
+                                    {{ $firstOffer := index $offers 0 }}
+                                    Free until {{ slice ($firstOffer.String "endDate") 0 10 }}
+                                  {{ else }}
+                                    Free this week!
+                                  {{ end }}
+                                {{ else }}
+                                  Free this week!
+                                {{ end }}
+                              {{ end }}
+                            </span>
+                          </div>
+                        </a>
+                      {{ end }}
+                    {{ end }}
+                  </div>
+                {{ else }}
+                  <p class="color-negative">Error fetching Epic Games data.</p>
+                {{ end }}
+              </div>    
+
+          - type: custom-api
+            title: Steam Specials
+            cache: 12h
+            url: https://store.steampowered.com/api/featuredcategories?cc=br
+            template: |
+              <ul class="list list-gap-10 collapsible-container" data-collapse-after="4">
+              {{ range .JSON.Array "specials.items" }}
+                {{ $header := .String "header_image" }}
+                {{ $urlPrefix := "https://store.steampowered.com/sub/" }}
+                {{ if findMatch "/steam/apps/" $header }}
+                  {{ $urlPrefix = "https://store.steampowered.com/app/" }}
+                {{ end }}
+                <li>
+                  <a class="size-h4 color-highlight block text-truncate" href="{{ $urlPrefix }}{{ .Int "id" }}/">{{ .String "name" }}</a>
+                  <ul class="list-horizontal-text">
+                    <li>{{ .Int "final_price" | toFloat | mul 0.01 | printf "R$%.2f" }}</li>
+                    {{ $discount := .Int "discount_percent" }}
+                    <li{{ if ge $discount 40 }} class="color-positive"{{ end }}>{{ $discount }}% off</li>
+                  </ul>
+                </li>
+              {{ end }}
+              </ul>

@@ -1,0 +1,12 @@
+name: filebrowser
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: filebrowser
+    restart: unless-stopped
+    ports:
+      - "8091:80"
+    volumes:
+      - /mnt/storage/files:/srv
+      - /home/servidor/filebrowser.db:/database/filebrowser.db
+      - /opt/docker/filebrowser/settings.json:/config/settings.json

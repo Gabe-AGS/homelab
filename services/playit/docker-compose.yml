@@ -1,0 +1,10 @@
+version: '3'
+
+services:
+  playit:
+    image: ghcr.io/playit-cloud/playit-agent:2.1
+    container_name: playit
+    restart: unless-stopped
+    network_mode: host
+    environment:
+    - SECRET_KEY=${SECRET_KEY}

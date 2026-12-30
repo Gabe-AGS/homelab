@@ -1,0 +1,22 @@
+name: wordpress
+services:
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress
+    restart: unless-stopped
+    ports:
+      - "8092:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - WORDPRESS_DB_HOST=host.docker.internal:3306
+      - WORDPRESS_DB_USER=wp_user
+      - WORDPRESS_DB_PASSWORD=${WORDPRESS_DB_PASSWORD}
+      - WORDPRESS_DB_NAME=wordpress
+      - WORDPRESS_TABLE_PREFIX=wp_
+      - WORDPRESS_CONFIG_EXTRA=
+          define('WP_HOME', 'https://projetobr.com');
+          define('WP_SITEURL', 'https://projetobr.com');
+          define('FORCE_SSL_ADMIN', true);
+          define('DISABLE_WP_CRON', true);
+          if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') { $$_SERVER['HTTPS'] = 'on'; }

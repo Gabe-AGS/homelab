@@ -1,0 +1,110 @@
+# homelab
+
+[English](README.md)
+
+Esse é meu servidor caseiro. É o PC antigo do meu pai que eu transformei em servidor com Arch Linux, e acabou tendo bem mais coisa do que eu planejava: as fotos da família, filmes e séries, gerenciador de senhas, um servidor de Minecraft pros amigos, meu site, e também o site e a nuvem de arquivos da [Miracolo Transportes](https://miracolotransportes.com).
+
+Não tenho acesso ao roteador, então nada aqui usa redirecionamento de porta. Tudo sai por túneis (explico melhor lá embaixo).
+
+![meu painel no Glance](docs/screenshots/glance-dashboard.png)
+
+## Hardware
+
+- Ryzen 3 3200G (a GPU integrada faz a transcodificação do Jellyfin)
+- 32 GB DDR4
+- SSD de 120 GB com Btrfs pro sistema
+- HDs de 1 TB + 2 TB, ext4, juntados numa pasta só de ~2,7 TB com mergerfs (`/mnt/storage`)
+- Fonte MSI MAG 650W
+- 4 GB de zram como swap
+
+Quando comecei era o PC original mesmo: 4 GB de RAM e a fonte velha. Fui trocando as peças aos poucos. Essa fonte velha me deu o pior problema que já tive até agora, escrevi sobre isso [aqui](docs/case-study-psu.pt-BR.md).
+
+Ainda não tem foto porque o gabinete tá todo enferrujado. Coloco quando trocar.
+
+## Como ele é acessado de fora
+
+Não consigo abrir portas, e a operadora talvez me coloque atrás de CGNAT de qualquer jeito, então uso três túneis. Todos conectam *de dentro pra fora*, então nada precisa entrar pelo roteador.
+
+- **Cloudflare Tunnel** pros sites e apps web. São 12 endereços agora. A Cloudflare cuida do HTTPS, do DNS e das telas de login.
+- **playit.gg** pro Minecraft. O jogo precisa de TCP puro, e fazer isso pela Cloudflare ia obrigar cada amigo a instalar o cloudflared. Com o playit é só digitar um endereço.
+- **Tailscale** pra tudo de administração: SSH, o painel, os apps *arr etc. Nada disso é público, só meus aparelhos conseguem acessar.
+
+```mermaid
+flowchart TB
+    visitor["Quem visita os sites"] -->|HTTPS| cf["Cloudflare"] --> cfd["cloudflared"] --> web["sites e apps públicos"]
+    friends["Amigos jogando"] -->|TCP| playit["playit.gg"] --> pa["agente playit"] --> mc["Minecraft"]
+    me["Eu (notebook / celular)"] -->|WireGuard| ts["Tailscale"] --> admin["administração, SSH, painel"]
+    web --> disks[("SSD + HDs")]
+    admin --> disks
+```
+
+## O que tá rodando
+
+Uns 29 containers Docker, mais algumas coisas instaladas direto no sistema (Pi-hole, Tailscale, Caddy, MariaDB, qBittorrent, Navidrome, Jellyseerr).
+
+**Mídia**
+- [Jellyfin](services/jellyfin) pra filmes e séries, e o Jellyseerr pro pessoal pedir as coisas
+- [Radarr](services/radarr), [Sonarr](services/sonarr), [Lidarr](services/lidarr), [Prowlarr](services/prowlarr) e qBittorrent pra organizar tudo
+- Navidrome pra música, e [Aurral](services/aurral) pra achar música nova pro Lidarr
+
+**Coisas pessoais**
+- [Immich](services/immich): backup das fotos dos celulares. Basicamente nosso próprio Google Fotos
+- [Vaultwarden](services/vaultwarden): gerenciador de senhas (compatível com Bitwarden), cadastro desligado
+- [Mealie](services/mealie): receitas. Ele importa receita de um link usando IA, achei bem legal
+- [Filebrowser](services/filebrowser), [BentoPDF](services/bentopdf) e [SearXNG](services/searxng) (a barra de busca do meu painel usa ele)
+
+**Sites, e a Miracolo Transportes**
+- [WordPress](services/wordpress) do [projetobr.com](https://projetobr.com)
+- [WordPress](services/miracolo-wordpress) do [miracolotransportes.com](https://miracolotransportes.com)
+- [Nextcloud](services/nextcloud) com a logo e as cores deles, pra empresa ter a própria nuvem de arquivos (Postgres + Redis + um container de cron)
+- [Copyparty](services/copyparty) como uma página simples onde eles recebem documentos
+- [Listmonk](services/listmonk) pra newsletter
+- MariaDB pros dois WordPress, Caddy pro HTTPS dentro da tailnet
+
+| Login do Nextcloud deles | Arquivos (documentos de clientes borrados) |
+| --- | --- |
+| ![Tela de login do Nextcloud com a logo da Miracolo Transportes](docs/screenshots/nextcloud-login.png) | ![Arquivos no Nextcloud](docs/screenshots/nextcloud.png) |
+
+**Jogos**
+- [Minecraft](services/minecraft) com o modpack COBBLEVERSE (basicamente Pokémon dentro do Minecraft). Só fica ligado quando alguém quer jogar, e faz backup do mundo a cada 6 horas
+- [Agente do playit](services/playit) pros amigos conectarem
+- [minecraft-control-panel](https://github.com/Gabe-AGS/minecraft-control-panel): uma paginazinha que fiz pro meu sogro ligar e desligar o servidor pelo celular. Tá num repositório separado
+
+**Pra manter tudo funcionando**
+- [Glance](services/glance) pro painel (o print lá em cima)
+- Pi-hole como DNS da casa e da tailnet. Bloqueia uns 17% de ~84 mil consultas por dia
+- [cloudflared](services/cloudflared), Tailscale, Cockpit
+- fail2ban pro SSH e smartd pra ficar de olho nos discos
+
+## Prints
+
+| Pi-hole | Cloudflare Tunnel |
+| --- | --- |
+| ![Pi-hole](docs/screenshots/pihole.png) | ![Túnel da Cloudflare](docs/screenshots/cloudflare-tunnel.png) |
+
+| Tailscale | Painel do Minecraft |
+| --- | --- |
+| ![Máquinas na Tailscale](docs/screenshots/tailscale.png) | ![Painel de controle](docs/screenshots/control-panel.png) |
+
+Borrei IPs, IDs e qualquer coisa privada.
+
+## Sobre as configs
+
+Cada pasta em `services/` tem o `docker-compose.yml` que eu uso de verdade. Não tem senha nenhuma aqui. Cada um lê os segredos de um arquivo `.env`, e o `.env.example` mostra quais variáveis precisa. IPs e nomes privados viraram coisas tipo `TAILSCALE_IP` e `example.com`.
+
+Se quiser usar algum: copia a pasta, `cp .env.example .env`, preenche, `docker compose up -d`.
+
+## Problemas que já enfrentei
+
+- **HDs desconectando do nada.** Era a fonte. [História completa aqui](docs/case-study-psu.pt-BR.md).
+- **Uma ferramenta de Git que conectava mas não clonava nada.** Problema de MTU no IPv6: pacote pequeno passava, pacote grande sumia. Trocar pra IPv4 resolveu.
+- **Uma rede do Docker por cima da rede de casa.** O Docker deu `192.168.0.0/20` pra um projeto do compose, e essa faixa inclui minha `192.168.x.0/24`. Resolve com `default-address-pools` no `/etc/docker/daemon.json`.
+- **Sem acesso ao roteador**, por isso tudo roda em túnel.
+
+## Pendências
+
+- [ ] **Backup.** Ainda não tenho de verdade, só os snapshots do Minecraft, e eles ficam nos mesmos discos. Primeiro preciso comprar outro HD, depois o plano é restic com uma cópia local e uma fora de casa.
+- [ ] Muita porta de administração ainda tá em `0.0.0.0`. Quero prender só na Tailscale ou no localhost
+- [ ] Parar de usar `:latest` em tudo
+- [ ] Algum alerta quando um serviço ou disco morrer (Uptime Kuma ou ntfy)
+- [ ] Gabinete novo

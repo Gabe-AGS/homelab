@@ -1,0 +1,19 @@
+name: sonarr
+services:
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    ports:
+      - "8989:8989"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Recife
+    volumes:
+      - /var/lib/sonarr:/config
+      - /mnt/storage/minhasseries:/mnt/storage/minhasseries
+      - /mnt/storage/meusanimes:/mnt/storage/meusanimes
+      - /mnt/storage/downloads:/mnt/storage/downloads

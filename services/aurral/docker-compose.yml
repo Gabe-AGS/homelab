@@ -1,0 +1,18 @@
+services:
+  aurral:
+    image: ghcr.io/lklynet/aurral:latest
+    container_name: aurral
+    ports:
+      - 3030:3001
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - LIDARR_URL=http://host.docker.internal:8686
+      - LIDARR_API_KEY=${LIDARR_API_KEY}
+      # Optional: Add these if you want the 'Discovery' features
+      #- LASTFM_API_KEY=${LASTFM_API_KEY}
+      #- MUSICBRAINZ_USERAGENT=YourAppName/1.0 (your@email.com)
+    volumes:
+      - ./config:/app/config
+      - /mnt/storage/media/music:/music:ro # Map your music so it can show what you already have
+    restart: unless-stopped

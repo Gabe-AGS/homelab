@@ -1,0 +1,28 @@
+services:
+  wordpress2:
+    image: wordpress:latest
+    container_name: wordpress2
+    restart: unless-stopped
+    init: true
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:8093:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      WORDPRESS_DB_HOST: "host.docker.internal:3306"
+      WORDPRESS_DB_NAME: wordpress2
+      WORDPRESS_DB_USER: wp2_user
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', 'https://miracolotransportes.com');
+        define('WP_SITEURL', 'https://miracolotransportes.com');
+        define('DISABLE_WP_CRON', true);
+        define('DISALLOW_FILE_EDIT', true);
+        define('FORCE_SSL_ADMIN', true);
+        if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') { $$_SERVER['HTTPS'] = 'on'; }
+    volumes:
+      - ./data:/var/www/html
+      - ./apache-mpm.conf:/etc/apache2/conf-enabled/zz-mpm-tuning.conf:ro
+    security_opt:
+      - no-new-privileges:true

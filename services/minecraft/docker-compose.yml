@@ -1,0 +1,41 @@
+services:
+  minecraft:
+    image: itzg/minecraft-server:java21
+    container_name: minecraft
+    restart: "no"   # started on demand by minecraft-control-panel
+    stop_grace_period: 60s
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: "MODRINTH"
+      MODRINTH_MODPACK: "cobbleverse"
+      MODRINTH_VERSION: "1.8.1"
+      MEMORY: "8G"
+      UID: "1000"
+      GID: "1000"
+      ONLINE_MODE: "TRUE"   # real Minecraft accounts only
+      ENABLE_WHITELIST: "FALSE"
+      DIFFICULTY: "peaceful"
+      OPS: "${MC_OPS}"
+      MOTD: "Cobbleverse"
+      RCON_PASSWORD: ${RCON_PASSWORD}
+      MODRINTH_FORCE_INCLUDE_FILES: "athena,fusion"
+      MODRINTH_FORCE_SYNCHRONIZE: "true"
+      MODRINTH_EXCLUDE_FILES: "c2me"
+    volumes:
+      - ./data:/data
+
+  backups:
+    image: itzg/mc-backup
+    container_name: minecraft-backup
+    restart: unless-stopped
+    environment:
+      RCON_HOST: "minecraft"
+      RCON_PASSWORD: ${RCON_PASSWORD}
+      BACKUP_INTERVAL: "6h"
+      PRUNE_BACKUPS_DAYS: "7"
+      INITIAL_DELAY: "5m"
+    volumes:
+      - ./data:/data:ro
+      - ./backups:/backups

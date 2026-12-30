@@ -1,0 +1,22 @@
+name: searxng
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    ports:
+      - "127.0.0.1:8097:8080"
+    volumes:
+      - ./config:/etc/searxng
+    environment:
+      - SEARXNG_BASE_URL=http://TAILSCALE_IP:8097/
+      - UWSGI_WORKERS=2
+      - UWSGI_THREADS=4
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - default
+      - glance_default
+
+networks:
+  glance_default:
+    external: true

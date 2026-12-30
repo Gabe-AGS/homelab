@@ -1,0 +1,18 @@
+name: radarr
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    ports:
+      - "7878:7878"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Recife
+    volumes:
+      - /var/lib/radarr:/config
+      - /mnt/storage/meusfilmes:/mnt/storage/meusfilmes
+      - /mnt/storage/downloads:/mnt/storage/downloads

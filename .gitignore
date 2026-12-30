@@ -1,0 +1,13 @@
+# secrets
+.env
+*.env
+!*.env.example
+# runtime data that must never be committed
+**/data/
+**/backups/
+**/db/
+**/postgres/
+**/config/
+**/uploads/
+*.log
+schedule.json

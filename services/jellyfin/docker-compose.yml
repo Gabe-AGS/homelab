@@ -1,0 +1,21 @@
+name: jellyfin
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /var/lib/jellyfin:/config
+      - /etc/jellyfin:/etc/jellyfin
+      - /mnt/storage/minhasseries:/mnt/storage/minhasseries
+      - /mnt/storage/meusfilmes:/mnt/storage/meusfilmes
+      - /mnt/storage/meusanimes:/mnt/storage/meusanimes
+      - /mnt/storage/media/music:/mnt/storage/media/music
+      - /mnt/storage/immich_data:/mnt/storage/immich_data
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+      - /dev/dri/card1:/dev/dri/card1
+    group_add:
+      - "987"
+      - "983"

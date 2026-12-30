@@ -1,0 +1,17 @@
+name: copyparty
+services:
+  copyparty:
+    image: ghcr.io/9001/copyparty-ac:latest
+    ports:
+      - "127.0.0.1:3923:3923"
+    volumes:
+      - ./cfg:/cfg
+      - /mnt/storage/empresa:/w
+    restart: unless-stopped
+    networks:
+      - default
+      - glance_default
+
+networks:
+  glance_default:
+    external: true
