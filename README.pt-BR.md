@@ -54,7 +54,7 @@ Uns 29 containers Docker, mais algumas coisas instaladas direto no sistema (Pi-h
 - [Filebrowser](services/filebrowser), [BentoPDF](services/bentopdf) e [SearXNG](services/searxng) (a barra de busca do meu painel usa ele)
 
 **Sites, e a Miracolo Transportes**
-- [WordPress](services/wordpress) do [projetobr.com](https://projetobr.com)
+- [projetobr.com](https://projetobr.com) agora é uma [página estática que parece um terminal DOS antigo](services/site), servida pelo nginx num container travado. Antes era [WordPress](services/wordpress)
 - [WordPress](services/miracolo-wordpress) do [miracolotransportes.com](https://miracolotransportes.com)
 - [Nextcloud](services/nextcloud) com a logo e as cores deles, pra empresa ter a própria nuvem de arquivos (Postgres + Redis + um container de cron)
 - [Copyparty](services/copyparty) como uma página simples onde eles recebem documentos
@@ -71,11 +71,11 @@ Uns 29 containers Docker, mais algumas coisas instaladas direto no sistema (Pi-h
 - [minecraft-control-panel](https://github.com/Gabe-AGS/minecraft-control-panel): uma paginazinha que fiz pro meu sogro ligar e desligar o servidor pelo celular. Tá num repositório separado
 
 **Pra manter tudo funcionando**
-- [Glance](services/glance) pro painel (o print lá em cima)
+- [Glance](services/glance) pro painel (o print lá em cima), com o botão que roda o [atualizador do Docker](scripts/)
 - Pi-hole como DNS de todos os meus aparelhos, em casa e na tailnet, então os anúncios são bloqueados em tudo sem instalar nada em cada aparelho. Bloqueia uns 17% de ~84 mil consultas por dia
 - [cloudflared](services/cloudflared), Tailscale, Cockpit
 - fail2ban com 7 jails: SSH, Jellyfin, Jellyseerr, Caddy, Pi-hole, qBittorrent e MariaDB. Jellyfin e Jellyseerr são os mais importantes porque ficam públicos pra família e amigos
-- smartd pra ficar de olho nos discos
+- smartd vigiando os discos, mais um [relatório de saúde dos discos por e-mail](scripts/) toda manhã
 
 ## Prints
 
@@ -88,6 +88,13 @@ Uns 29 containers Docker, mais algumas coisas instaladas direto no sistema (Pi-h
 | ![Máquinas na Tailscale](docs/screenshots/tailscale.png) | ![Painel de controle](docs/screenshots/control-panel.png) |
 
 Borrei IPs, IDs e qualquer coisa privada.
+
+## Automação
+
+A pasta [`scripts/`](scripts/) tem o que mantém o servidor funcionando sem eu ficar de babá:
+
+- **E-mails de saúde dos discos:** smartd + um script em Bash + timers do systemd. Um relatório toda manhã às 8h, um semanal às segundas e um alerta na hora se algum disco começar a dar problema.
+- **Atualizador do Docker:** um botão no meu painel Glance chama uma API pequena em Python, protegida por token, que roda o script de atualização em segundo plano, uma atualização por vez.
 
 ## Sobre as configs
 

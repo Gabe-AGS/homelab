@@ -1,6 +1,6 @@
-# WordPress (projetobr.com)
+# WordPress (projetobr.com, retired)
 
-My website, [projetobr.com](https://projetobr.com).
+This used to run [projetobr.com](https://projetobr.com). It's been replaced by a [static DOS-style page](../site), so it's no longer public. I keep the config here for reference.
 
 | | |
 | --- | --- |

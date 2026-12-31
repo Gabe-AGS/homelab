@@ -54,7 +54,7 @@ pages:
             groups:
             - links:
               - title: Docker updater
-                url: http://TAILSCALE_IP:8890/update
+                url: http://TAILSCALE_IP:8890/update?token=${UPDATER_TOKEN}
                 icon: si:docker
  
       # ── MIDDLE COLUMN ────────────────────────────────────

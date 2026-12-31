@@ -1,0 +1,16 @@
+[Unit]
+Description=Docker updater trigger API (button on my Glance dashboard)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=servidor
+EnvironmentFile=/etc/docker-updater-api.env
+ExecStart=/usr/bin/python3 /home/servidor/docker-updater-api.py
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

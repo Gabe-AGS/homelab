@@ -54,7 +54,7 @@ Around 29 Docker containers, plus a few things installed directly on the system 
 - [Filebrowser](services/filebrowser), [BentoPDF](services/bentopdf) and [SearXNG](services/searxng) (my dashboard search bar uses it)
 
 **Websites, and Miracolo Transportes**
-- [WordPress](services/wordpress) for [projetobr.com](https://projetobr.com)
+- [projetobr.com](https://projetobr.com) is now a [static page that looks like an old DOS terminal](services/site), served by nginx in a locked-down container. It used to be [WordPress](services/wordpress)
 - [WordPress](services/miracolo-wordpress) for [miracolotransportes.com](https://miracolotransportes.com)
 - [Nextcloud](services/nextcloud) with their logo and colors, so the company has its own file cloud (Postgres + Redis + a cron container)
 - [Copyparty](services/copyparty) as a simple page where they receive documents
@@ -71,11 +71,11 @@ Around 29 Docker containers, plus a few things installed directly on the system 
 - [minecraft-control-panel](https://github.com/Gabe-AGS/minecraft-control-panel): a little page I made so my father-in-law can turn the server on and off from his phone. It's in its own repo
 
 **Keeping it all running**
-- [Glance](services/glance) for the dashboard (the screenshot at the top)
+- [Glance](services/glance) for the dashboard (the screenshot at the top), including the button that runs the [Docker updater](scripts/)
 - Pi-hole as the DNS for all my devices, at home and on the tailnet, so ads get blocked everywhere without installing anything on each device. It blocks about 17% of ~84k queries a day
 - [cloudflared](services/cloudflared), Tailscale, Cockpit
 - fail2ban with 7 jails: SSH, Jellyfin, Jellyseerr, Caddy, Pi-hole, qBittorrent and MariaDB. Jellyfin and Jellyseerr matter most since they are public for my family and friends
-- smartd to keep an eye on the disks
+- smartd watching the disks, plus a [disk health report by email](scripts/) every morning
 
 ## Screenshots
 
@@ -88,6 +88,13 @@ Around 29 Docker containers, plus a few things installed directly on the system 
 | ![Tailscale machines](docs/screenshots/tailscale.png) | ![control panel](docs/screenshots/control-panel.png) |
 
 I blurred IPs, IDs and anything private.
+
+## Automation
+
+The [`scripts/`](scripts/) folder has the stuff that keeps the server running without me babysitting it:
+
+- **Disk health emails:** smartd + a Bash script + systemd timers. A report every morning at 8am, a weekly one on Mondays, and an alert right away if a disk starts acting up.
+- **Docker updater:** a button on my Glance dashboard calls a small token-protected Python API, which runs the update script in the background, one update at a time.
 
 ## About the configs
 

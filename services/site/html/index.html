@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>C:\PROJETOBR&gt;</title>
+<meta name="description" content="projetobr: o servidor caseiro do Gabriel, em Recife.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vt323@5/index.css">
+<style>
+:root{--bg:#020a03;--g:#33ff66;--gd:#1f9e44;--gb:#b6ffc9}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--g);font:23px/1.18 "VT323","Courier New",monospace;display:flex;flex-direction:column;text-shadow:0 0 4px rgba(51,255,102,.55);overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);z-index:5}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55));z-index:4}
+::selection{background:var(--g);color:var(--bg);text-shadow:none}
+#term{flex:1;overflow-y:auto;padding:18px 22px 10px;scrollbar-width:thin;scrollbar-color:var(--gd) transparent}
+.line{white-space:pre-wrap;word-break:break-word;min-height:1.18em}
+.dim{color:var(--gd)}.hi{color:var(--gb)}
+.inv{background:var(--g);color:var(--bg);text-shadow:none;padding:0 4px}
+a{color:var(--gb);text-decoration:underline;text-underline-offset:3px}
+a:hover{background:var(--g);color:var(--bg);text-shadow:none}
+.cmd{color:var(--gb);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cmd:hover{background:var(--g);color:var(--bg);text-shadow:none}
+.cur{display:inline-block;width:.6em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#in{position:fixed;left:-9999px;top:0;opacity:0;font-size:16px}
+.art{font-size:clamp(6px,1.7vw,13px);line-height:1.02;white-space:pre;color:var(--g)}
+.photo{display:block;max-width:min(420px,100%);margin:6px 0;filter:grayscale(1) sepia(1) hue-rotate(70deg) saturate(3.2) brightness(.95) contrast(1.1);border:2px solid var(--gd)}
+.fkeys{flex:none;display:flex;gap:0;overflow-x:auto;border-top:2px solid var(--gd);scrollbar-width:none;position:relative;z-index:6}
+.fkeys::-webkit-scrollbar{display:none}
+.fkeys button{flex:none;background:transparent;border:0;color:var(--g);font:inherit;font-size:20px;padding:6px 12px;cursor:pointer;text-shadow:inherit}
+.fkeys button b{background:var(--g);color:var(--bg);font-weight:400;padding:0 4px;margin-right:6px;text-shadow:none}
+.fkeys button:hover{background:#0b2a12}
+@media (max-width:600px){body{font-size:19px}#term{padding:12px 12px 8px}.fkeys button{font-size:18px;padding:6px 9px}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+</style>
+</head>
+<body>
+<main id="term" aria-live="polite"></main>
+<input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Digite um comando">
+<nav class="fkeys" id="fkeys" aria-label="Comandos rápidos"></nav>
+
+<script>
+(function(){
+const ART="                                                :+#*++:\n                                            -#%@@@@@@@#+*+++=:..\n                                         .+%@@@@@@@@@@@@@@@@@@@@\n                                        -@@@@@@@@@@@@@@%@@@@@@@%\n                                        %@@@@@@@%%%%@@%%%%%@%%%#\n                                       *@@@@@@%#%%@@%%%%%##%##**\n                                      .@@@@@@#*#%%@@%%%%%%%#***+\n                                       @@@@@#-:-=*#%%@%%%%%#***+\n                                   :++*@@@@@#=...=+*#####%%####*\n                                 .%@@@@@@@@@%#****#####%%%%%%###\n                                :=-:-#%%%@%%%%%##%%%%%%%%%%%#**#\n                               .-.  :#%#%####**###%%%%%@@%%%#***\n                                .#++++*****###****#%%%@@%%%#####\n                                 =@@#*++***+********#%%%%%#*####\n                                  .+####*=-=:-=====--=+*###***##\n                               .:...::-##+::.   .:--====+******#\n                             .+%#%%#+=*%#:   ..-=+*++++***####**\n                           .*@@@@%##++#*++==+***************#*##\n                         -#@@@%%#*++*+=+*##**************##*##**\n                       =@@@@@%%#++==+*==+++**++++++#@%%%##%%%##*\n                      +@@%%#####+=+==+==++***+++==-=%@@@@@%%%%%#\n                     =@%####*###++*+=+**#*****++==--=%@@@@@@@%%%\n                     =@#***********###%####***++=----+@@@@@@@@%%\n                      .=*++++++**####%%##*****+==--::-#@@@@@@@@@\n                      :#*-=*#####%%#*####*****+++===-:=@@@%*@@%#\n                    .=%@**#@%%%%@%%#########**++++++===+%@#=:+--\n                    ..=++**-:+@@@@%%%#%###****++++++++==+%@*-+#+\n                        :: .=@@@@@%#%######******+++++===-*@+*#+\n                         +#%@@@@@@%%#####+++*******+++===--#%++*\n                        -@@@@@@@@%@%##%#*==++*******++==---:#=.:\n                        *@@@@@@@@%%%##%#*+*****#*****+===--:=%*:\n                        .@@@%%@@%#************##***+++===---:*@#\n                       .=@@%**#%*++++*+******####*++==----::.:#@\n                     -#@@%#++==+=-====+**#******+++=--:::.    :%\n                    #@@@%#*-::::...-=+####***++===-----::.     +\n                   :@@%*=-:..     :#@@%#***++====---:.:::..    .";
+const T=document.getElementById('term'), inp=document.getElementById('in'), fk=document.getElementById('fkeys');
+const PROMPT='C:\\PROJETOBR&gt;';
+const c=(x,label)=>`<span class="cmd" data-cmd="${x}">${label||x.toUpperCase()}</span>`;
+const L=(url,label)=>`<a href="${url}" target="_blank" rel="noopener">${label||url.replace(/^https?:\/\//,'')}</a>`;
+let busy=true, hist=[], hi=0, live=null;
+let lang=(()=>{try{const s=localStorage.getItem('lang');if(s)return s}catch(e){}return /^pt/i.test(navigator.language||'')?'pt':'en'})();
+const tr=(pt,en)=>lang==='pt'?pt:en;
+
+const files={'SOBRE.TXT':'sobre','SERVICOS.TXT':'servicos','SERVIDOR.TXT':'servidor','PROBLEMA.TXT':'problema','CONTATO.TXT':'contato','ENGLISH.TXT':'english','DOGS.TXT':'cachorros','DOGS.JPG':'foto'};
+const sizes={'SOBRE.TXT':'1.024','SERVICOS.TXT':'  892','SERVIDOR.TXT':'  716','PROBLEMA.TXT':'  640','CONTATO.TXT':'  311','ENGLISH.TXT':'  598','DOGS.TXT':'2.432','DOGS.JPG':'71.378'};
+
+const C={
+ ajuda:()=>[
+  '<span class="inv"> COMANDOS DISPONÍVEIS </span>','',
+  `  ${c('sobre')}       Quem sou eu`,
+  `  ${c('servicos')}    Filmes, receitas e PDFs pra família e amigos`,
+  `  ${c('servidor')}    O servidor em números e como funciona`,
+  `  ${c('problema')}    O bug mais difícil que já resolvi`,
+  `  ${c('cachorros')}   Os mascotes`,
+  `  ${c('contato')}     E-mail e GitHub`,
+  `  ${c('lang en','LANG EN')}     English version`,
+  `  ${c('dir')}         Lista os arquivos`,
+  `  ${c('cls')}         Limpa a tela`,'',
+  '<span class="dim">Clique num comando ou digite. Teclas F1 a F9 também funcionam.</span>'],
+ sobre:()=>[
+  '<span class="hi">OI, EU SOU O GABRIEL.</span> Moro em Recife.','',
+  'Tudo começou porque eu cansei do Windows. Testei Linux e, depois de alguns meses estudando, percebi o quanto de liberdade a gente tem quando entende o que tá acontecendo no computador. Não precisa ser gênio, precisa de curiosidade e paciência.','',
+  `Mais ou menos um ano depois, peguei o PC antigo do meu pai e transformei num servidor caseiro. Hoje ele guarda as fotos da família, passa filmes, roda um servidor de Minecraft e hospeda o site da ${L('https://miracolotransportes.com','Miracolo Transportes')}.`],
+ servicos:()=>[
+  '<span class="inv"> SERVIÇOS PRA FAMÍLIA E AMIGOS </span>',
+  '<span class="dim">Pra usar, me pede uma conta: contato@projetobr.com</span>','',
+  '  1. Filmes e séries',`     ${L('https://filmes.projetobr.com')}`,'     <span class="dim">Jellyfin no navegador, na TV ou no celular.</span>','',
+  '  2. Pedir um filme',`     ${L('https://requests.projetobr.com')}`,'     <span class="dim">Você recebe um e-mail quando estiver pronto.</span>','',
+  '  3. Receitas',`     ${L('https://receitas.projetobr.com')}`,'     <span class="dim">Importe uma receita só colando o link.</span>','',
+  '  4. Editar PDFs',`     ${L('https://pdf.projetobr.com')}`,'     <span class="dim">Junta, divide, comprime e assina no navegador.</span>'],
+ servidor:()=>[
+  '+----------------------------------------+',
+  '|  <span class="hi">INFORMAÇÕES DO SISTEMA</span>                |',
+  '+----------------------------------------+',
+  '|  SISTEMA     Arch Linux (kernel LTS)   |',
+  '|  CPU         AMD Ryzen 3 3200G         |',
+  '|  MEMÓRIA     32.768 MB                 |',
+  '|  DISCOS      SSD 120 GB + HD 1 + 2 TB  |',
+  '|  SERVIÇOS    30+                       |',
+  '|  CONTAINERS  29 (Docker)               |',
+  '|  PORTAS      0 abertas no roteador     |',
+  '+----------------------------------------+','',
+  'Não tenho acesso ao roteador, então tudo sai por túneis:',
+  '  sites e apps .... Cloudflare Tunnel',
+  '  Minecraft ....... playit.gg',
+  '  administração ... Tailscale',
+  '                    (só meus aparelhos)','',
+  'O Pi-hole bloqueia anúncios na casa toda. O fail2ban e a Cloudflare cuidam de quem tenta entrar sem convite.',
+  `Configurações: ${L('https://github.com/Gabe-AGS/homelab','github.com/Gabe-AGS/homelab')}`],
+ problema:()=>[
+  '<span class="inv"> O BUG MAIS DIFÍCIL ATÉ AGORA </span>','',
+  'Erro de disco lendo unidade D:',
+  '<span class="hi">Anular, Repetir, Ignorar?</span>','',
+  'R  troquei o cabo SATA',
+  '   <span class="dim">→ voltou, em outro disco</span>',
+  'R  troquei as portas SATA',
+  '   <span class="dim">→ voltou, dessa vez no SSD</span>',
+  'R  placa-mãe com defeito?',
+  '   <span class="dim">→ quase comprei uma nova</span>',
+  'R  troquei a fonte velha',
+  '   <span class="hi">→ NUNCA MAIS ACONTECEU</span>','',
+  'Lição: quando o problema muda de lugar, a causa tá em algo que todas as peças compartilham.',
+  `História completa: ${L('https://github.com/Gabe-AGS/homelab/blob/main/docs/case-study-psu.pt-BR.md','GitHub')}`],
+ cachorros:()=>[`<div class="art">${ART}</div>`,'','Os mascotes da redação. Não ajudam em nada, mas aprovam tudo.',`Ver a foto: ${c('foto','TYPE DOGS.JPG')}`],
+ foto:()=>['<img class="photo" src="cachorros-pb.webp" alt="Meus dois cachorros">'],
+ contato:()=>[
+  '<span class="inv"> CONTATO </span>','',
+  'Estou procurando uma vaga em TI (suporte ou infraestrutura) em Recife. Se você usa algum serviço daqui e tem uma sugestão, também pode escrever.','',
+  `  E-MAIL   ${L('mailto:contato@projetobr.com','contato@projetobr.com')}`,
+  `  GITHUB   ${L('https://github.com/Gabe-AGS','github.com/Gabe-AGS')}`],
+ english:()=>[
+  "<span class=\"hi\">HI, I'M GABRIEL, FROM RECIFE, BRAZIL.</span>",'',
+  "I got tired of Windows, switched to Linux, and about a year later turned my dad's old PC into a home server. It runs 30+ self-hosted services (29 Docker containers) for my family, my friends and a small business, with no ports open on the router: Cloudflare Tunnel, playit.gg and Tailscale.",'',
+  "I'm looking for an IT role in Recife: support, infrastructure or NOC.",
+  `Configs: ${L('https://github.com/Gabe-AGS/homelab','github.com/Gabe-AGS/homelab')}`,
+  `Email:   ${L('mailto:contato@projetobr.com','contato@projetobr.com')}`],
+ dir:()=>{const k=Object.keys(files);return[' Volume na unidade C é PROJETOBR',' Pasta de C:\\PROJETOBR','',
+  ...k.map(f=>{const [n,e]=f.split('.');return `${c('type '+f,n)}${' '.repeat(9-n.length)}${e.padEnd(4)}  ${sizes[f].padStart(7)}  30/12/2026  17:45`}),
+  `        ${k.length} arquivo(s)`,'        1 cachorro(s) dormindo, 1 acordado']},
+ ver:()=>['PROJETOBR-DOS versão 1.0'],
+ date:()=>['Data atual: '+new Date().toLocaleDateString('pt-BR')],
+ time:()=>['Hora atual: '+new Date().toLocaleTimeString('pt-BR')],
+ whoami:()=>['visitante'],
+ sudo:()=>['Comando ou nome de arquivo inválido. Aqui é DOS, amigo. 😄'],
+ exit:()=>['Não tem como sair, você mora aqui agora. Brincadeira: é só fechar a aba.'],
+ format:()=>['<span class="hi">ATENÇÃO:</span> TODOS OS DADOS SERÃO PERDIDOS!','Continuar (S/N)? N','Ufa.'],
+ win:()=>['Windows? Não, obrigado. Foi por isso que tudo isso começou.'],
+};
+const EN={
+ ajuda:()=>[
+  '<span class="inv"> AVAILABLE COMMANDS </span>','',
+  `  ${c('about')}       Who I am`,
+  `  ${c('services')}    Movies, recipes and PDF tools for family and friends`,
+  `  ${c('server')}      The server in numbers and how it works`,
+  `  ${c('bug')}         The hardest bug I've fixed`,
+  `  ${c('dogs')}        The mascots`,
+  `  ${c('contact')}     Email and GitHub`,
+  `  ${c('lang pt','LANG PT')}     Versão em português`,
+  `  ${c('dir')}         List files`,
+  `  ${c('cls')}         Clear the screen`,'',
+  '<span class="dim">Click a command or type it. F1 to F9 work too.</span>'],
+ sobre:()=>[
+  "<span class=\"hi\">HI, I'M GABRIEL.</span> I live in Recife, Brazil.",'',
+  "It all started because I got tired of Windows. I tried Linux and, after a few months of studying, realized how much freedom you have when you understand what's going on inside your computer. You don't need to be a genius, just curious and patient.",'',
+  `About a year later, I took my dad's old PC and turned it into a home server. Today it stores our family photos, streams movies, runs a Minecraft server and hosts the website of ${L('https://miracolotransportes.com','Miracolo Transportes')}, a local transport company.`],
+ servicos:()=>[
+  '<span class="inv"> SERVICES FOR FAMILY AND FRIENDS </span>',
+  '<span class="dim">To use them, ask me for an account: contato@projetobr.com</span>','',
+  '  1. Movies and series',`     ${L('https://filmes.projetobr.com')}`,'     <span class="dim">Jellyfin in the browser, on the TV or on your phone.</span>','',
+  '  2. Request a movie',`     ${L('https://requests.projetobr.com')}`,"     <span class=\"dim\">You get an email when it's ready.</span>",'',
+  '  3. Recipes',`     ${L('https://receitas.projetobr.com')}`,'     <span class="dim">Import a recipe just by pasting its link.</span>','',
+  '  4. PDF tools',`     ${L('https://pdf.projetobr.com')}`,'     <span class="dim">Merge, split, compress and sign, in your browser.</span>'],
+ servidor:()=>[
+  '+----------------------------------------+',
+  '|  <span class="hi">SYSTEM INFORMATION</span>                    |',
+  '+----------------------------------------+',
+  '|  SYSTEM      Arch Linux (LTS kernel)    |',
+  '|  CPU         AMD Ryzen 3 3200G          |',
+  '|  MEMORY      32,768 MB                  |',
+  '|  DISKS       SSD 120 GB + HD 1 + 2 TB   |',
+  '|  SERVICES    30+                        |',
+  '|  CONTAINERS  29 (Docker)                |',
+  '|  PORTS       0 open on the router       |',
+  '+----------------------------------------+','',
+  "I don't have access to the router, so everything goes out through tunnels:",
+  '  websites and apps .. Cloudflare Tunnel',
+  '  Minecraft .......... playit.gg',
+  '  admin .............. Tailscale',
+  '                       (my devices only)','',
+  'Pi-hole blocks ads for the whole house. fail2ban and Cloudflare deal with anyone trying to get in uninvited.',
+  `Configs: ${L('https://github.com/Gabe-AGS/homelab','github.com/Gabe-AGS/homelab')}`],
+ problema:()=>[
+  "<span class=\"inv\"> THE HARDEST BUG SO FAR </span>",'',
+  'Disk error reading drive D:',
+  '<span class="hi">Abort, Retry, Ignore?</span>','',
+  'R  swapped the SATA cable',
+  '   <span class="dim">→ came back, on another disk</span>',
+  'R  swapped the SATA ports',
+  '   <span class="dim">→ came back, this time on the SSD</span>',
+  'R  bad motherboard?',
+  '   <span class="dim">→ almost bought a new one</span>',
+  'R  replaced the old power supply',
+  '   <span class="hi">→ NEVER HAPPENED AGAIN</span>','',
+  'Lesson: when the problem moves around, the cause is something all the parts share.',
+  `Full story: ${L('https://github.com/Gabe-AGS/homelab/blob/main/docs/case-study-psu.md','GitHub')}`],
+ cachorros:()=>[`<div class="art">${ART}</div>`,'',"The office mascots. They don't help at all, but they approve everything.",`See the photo: ${c('foto','TYPE DOGS.JPG')}`],
+ foto:()=>['<img class="photo" src="cachorros-pb.webp" alt="My two dogs">'],
+ contato:()=>[
+  '<span class="inv"> CONTACT </span>','',
+  "I'm looking for an IT job (support or infrastructure) in Recife. If you use one of the services here and have a suggestion, feel free to write too.",'',
+  `  EMAIL    ${L('mailto:contato@projetobr.com','contato@projetobr.com')}`,
+  `  GITHUB   ${L('https://github.com/Gabe-AGS','github.com/Gabe-AGS')}`],
+ dir:()=>{const k=Object.keys(files);return[' Volume in drive C is PROJETOBR',' Directory of C:\\PROJETOBR','',
+  ...k.map(f=>{const [n,e]=f.split('.');return `${c('type '+f,n)}${' '.repeat(9-n.length)}${e.padEnd(4)}  ${sizes[f].replace('.',',').padStart(7)}  12/30/2026  17:45`}),
+  `        ${k.length} file(s)`,'        1 dog(s) asleep, 1 awake']},
+ ver:()=>['PROJETOBR-DOS version 1.0'],
+ date:()=>['Current date: '+new Date().toLocaleDateString('en-US')],
+ time:()=>['Current time: '+new Date().toLocaleTimeString('en-US')],
+ whoami:()=>['visitor'],
+ sudo:()=>["Bad command or file name. This is DOS, friend. 😄"],
+ exit:()=>["You can't leave, you live here now. Just kidding: close the tab."],
+ format:()=>['<span class="hi">WARNING:</span> ALL DATA WILL BE LOST!','Proceed with Format (Y/N)? N','Phew.'],
+ win:()=>["Windows? No thanks. That's how all of this started."],
+};
+const alias={help:'ajuda',english:'lang_en',portugues:'lang_pt','português':'lang_pt','?':'ajuda',about:'sobre',services:'servicos','serviços':'servicos',server:'servidor',neofetch:'servidor',bug:'problema',dogs:'cachorros',contact:'contato',en:'english',ls:'dir',clear:'cls',del:'format',rm:'format'};
+
+function addLine(h){const d=document.createElement('div');d.className='line';d.innerHTML=h;T.appendChild(d);return d}
+function scroll(){T.scrollTop=T.scrollHeight}
+async function print(lines,speed=14){busy=true;for(const l of lines){addLine(l);scroll();if(speed)await new Promise(r=>setTimeout(r,speed))}busy=false}
+function esc(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function render(){if(live)live.innerHTML=PROMPT+esc(inp.value)+'<span class="cur">_</span>'}
+function newPrompt(){live=addLine('');inp.value='';render();busy=false;focus();scroll()}
+function focus(){if(!matchMedia('(pointer:coarse)').matches)inp.focus({preventScroll:true})}
+
+async function run(raw){
+ const v=raw.trim();
+ live.innerHTML=PROMPT+esc(v);live=null;
+ if(v)hist.push(v);hi=hist.length;
+ if(!v)return newPrompt();
+ let [cmd,...args]=v.split(/\s+/);cmd=cmd.toLowerCase();cmd=alias[cmd]||cmd;
+ if(cmd==='cls'){T.innerHTML='';return newPrompt()}
+ if(cmd==='echo'){await print([esc(args.join(' '))]);addLine('');return newPrompt()}
+ if(cmd==='type'||cmd==='cat'){const f=files[(args[0]||'').toUpperCase()];
+  if(f)cmd=f;else{await print([args[0]?tr('Arquivo não encontrado','File not found'):tr(`Sintaxe: TYPE arquivo. Tente ${c('dir')}.`,`Usage: TYPE file. Try ${c('dir')}.`)]);addLine('');return newPrompt()}}
+ if(cmd==='lang'||cmd==='lang_en'||cmd==='lang_pt'){const want=cmd==='lang_en'?'en':cmd==='lang_pt'?'pt':(args[0]||'').toLowerCase();
+  if(want==='en'||want==='pt'){lang=want;try{localStorage.setItem('lang',lang)}catch(e){}buildKeys();document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+   await print([tr('Idioma: português. Digite '+c('ajuda')+' pra ver os comandos.','Language: English. Type '+c('help')+' to see the commands.')])}
+  else await print([tr('Uso: LANG PT ou LANG EN','Usage: LANG PT or LANG EN')]);addLine('');return newPrompt()}
+ const D=lang==='pt'?C:EN; const fn=D[cmd]||(lang==='en'&&cmd==='english'?EN.sobre:null);
+ await print(fn?fn():[tr('Comando ou nome de arquivo inválido','Bad command or file name'),tr(`<span class="dim">Digite ${c('ajuda')} pra ver a lista.</span>`,`<span class="dim">Type ${c('help')} to see the list.</span>`)]);
+ addLine('');newPrompt();
+}
+function exec(x){if(busy)return;if(!live)return;inp.value=x;render();run(x)}
+
+inp.addEventListener('input',render);
+inp.addEventListener('keydown',e=>{
+ if(busy){e.preventDefault();return}
+ if(e.key==='Enter'){e.preventDefault();run(inp.value)}
+ else if(e.key==='ArrowUp'){e.preventDefault();if(hi>0){hi--;inp.value=hist[hi];render()}}
+ else if(e.key==='ArrowDown'){e.preventDefault();if(hi<hist.length-1){hi++;inp.value=hist[hi]}else{hi=hist.length;inp.value=''}render()}
+ else if(e.key==='Tab'){e.preventDefault();const v=inp.value.toLowerCase();
+  const pool=/^(type|cat) /.test(v)?Object.keys(files).map(f=>v.split(' ')[0]+' '+f.toLowerCase()):Object.keys(C).concat('cls','type','echo','lang','help','about','services','server','bug','dogs','contact');
+  const m=pool.filter(x=>x.startsWith(v));if(m.length===1){inp.value=m[0];render()}}
+ else if(e.key==='Escape'){inp.value='';render()}
+});
+addEventListener('keydown',e=>{const n=/^F([1-9])$/.exec(e.key);if(n){e.preventDefault();exec(KEYS[n[1]-1][1])}});
+T.addEventListener('click',e=>{const k=e.target.closest('.cmd');if(k){exec(k.dataset.cmd);return}
+ if(e.target.closest('a'))return;if(!getSelection().toString())inp.focus({preventScroll:true})});
+const KEYS_PT=[['AJUDA','ajuda'],['SOBRE','sobre'],['SERVIÇOS','servicos'],['SERVIDOR','servidor'],['PROBLEMA','problema'],['DOGS','cachorros'],['CONTATO','contato'],['CLS','cls'],['ENGLISH','lang en']];
+const KEYS_EN=[['HELP','help'],['ABOUT','about'],['SERVICES','services'],['SERVER','server'],['BUG','bug'],['DOGS','dogs'],['CONTACT','contact'],['CLS','cls'],['PORTUGUÊS','lang pt']];
+let KEYS=KEYS_PT;
+function buildKeys(){KEYS=lang==='pt'?KEYS_PT:KEYS_EN;fk.innerHTML='';KEYS.forEach(([lab,cmd],i)=>{const b=document.createElement('button');b.innerHTML=`<b>F${i+1}</b>${lab}`;b.onclick=()=>exec(cmd);fk.appendChild(b)})}
+buildKeys();document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+
+// boot (~1.2s)
+(async()=>{
+ await print(['PROJETOBR BIOS v1.0  (C) 2026 Gabriel','',
+  tr('Memória: ','Memory: ')+'<span id="mem">0</span>'],0);
+ const mem=document.getElementById('mem');const t0=performance.now();
+ await new Promise(r=>{(function f(t){const p=Math.min(1,(t-t0)/450);mem.textContent=Math.round(p*32768).toLocaleString(lang==='pt'?'pt-BR':'en-US');p<1?requestAnimationFrame(f):r()})(t0)});
+ mem.insertAdjacentHTML('afterend',' MB OK');
+ await print(['',tr('Detectando discos...','Detecting drives...')+' SSD 120 GB, HD 1 TB, HD 2 TB',tr('Iniciando PROJETOBR-DOS...','Starting PROJETOBR-DOS...'),'',
+  'C:\\&gt;MOUNT STORAGE ........ OK','C:\\&gt;DOCKER START /ALL .... 29 containers OK','C:\\&gt;TUNNEL CONNECT ....... OK',tr('C:\\&gt;ACORDAR CACHORROS ..... OK','C:\\&gt;WAKE UP DOGS .......... OK'),''],70);
+ await print([tr('<span class="hi">PROJETOBR-DOS versão 1.0</span>  ·  o servidor caseiro do Gabriel, em Recife',"<span class=\"hi\">PROJETOBR-DOS version 1.0</span>  ·  Gabriel's home server, in Recife, Brazil"),
+  tr(`Digite ${c('ajuda')} e aperte ENTER, ou use as teclas de função lá embaixo.`,`Type ${c('help')} and press ENTER, or use the function keys below.`),
+  tr(`<span class="dim">For English, type ${c('lang en','LANG EN')} or press F9.</span>`,`<span class="dim">Em português: digite ${c('lang pt','LANG PT')} ou aperte F9.</span>`),''],20);
+ newPrompt();
+})();
+})();
+</script>
+</body>
+</html>

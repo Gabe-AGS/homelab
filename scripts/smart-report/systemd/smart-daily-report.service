@@ -1,0 +1,6 @@
+[Unit]
+Description=Daily SMART disk health report
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/smart-report.sh daily
