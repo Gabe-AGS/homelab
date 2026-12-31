@@ -96,6 +96,10 @@ The [`scripts/`](scripts/) folder has the stuff that keeps the server running wi
 - **Disk health emails:** smartd + a Bash script + systemd timers. A report every morning at 8am, a weekly one on Mondays, and an alert right away if a disk starts acting up.
 - **Docker updater:** a button on my Glance dashboard calls a small token-protected Python API, which runs the update script in the background, one update at a time.
 
+## Hardening
+
+Every admin page (the *arr apps, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) only answers on the Tailscale address, public apps only on `127.0.0.1` for the tunnel, and MariaDB only for the server and its containers. The only things open on my Wi-Fi are SSH, DNS, Jellyfin and Jellyseerr, on purpose. [Here's how I did it](docs/hardening.md), including the boot-order catch.
+
 ## About the configs
 
 Every folder in `services/` has the `docker-compose.yml` I actually use, plus a short README about what the service does and anything interesting in its config. There are no passwords in here. Each one reads its secrets from a `.env` file, and the `.env.example` shows which variables you need. IPs and private hostnames got swapped for things like `TAILSCALE_IP` and `example.com`.
@@ -112,6 +116,6 @@ If you want to use one: copy the folder, `cp .env.example .env`, fill it in, `do
 ## To do
 
 - [ ] **Backups.** I don't really have any yet, just the Minecraft snapshots, and those sit on the same disks. I need to buy another HDD first, then the plan is restic with one local copy and one offsite.
-- [ ] A lot of admin ports are still on `0.0.0.0`. I want to bind them to Tailscale or localhost only
+- [x] ~~A lot of admin ports are still on `0.0.0.0`~~ Done: admin pages are Tailscale-only now ([how](docs/hardening.md))
 - [ ] Some kind of alert when a service or disk dies (Uptime Kuma or ntfy)
 - [ ] New case

@@ -96,6 +96,10 @@ A pasta [`scripts/`](scripts/) tem o que mantém o servidor funcionando sem eu f
 - **E-mails de saúde dos discos:** smartd + um script em Bash + timers do systemd. Um relatório toda manhã às 8h, um semanal às segundas e um alerta na hora se algum disco começar a dar problema.
 - **Atualizador do Docker:** um botão no meu painel Glance chama uma API pequena em Python, protegida por token, que roda o script de atualização em segundo plano, uma atualização por vez.
 
+## Segurança
+
+Toda página de administração (os *arr, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) só responde no endereço da Tailscale, os apps públicos só no `127.0.0.1` pro túnel, e o MariaDB só pro servidor e os containers dele. As únicas coisas abertas no meu Wi-Fi são SSH, DNS, Jellyfin e Jellyseerr, de propósito. [Aqui explico como fiz](docs/hardening.pt-BR.md), incluindo o problema da ordem no boot.
+
 ## Sobre as configs
 
 Cada pasta em `services/` tem o `docker-compose.yml` que eu uso de verdade e um README curto (em inglês) explicando o serviço e o que tem de interessante na config. Não tem senha nenhuma aqui. Cada um lê os segredos de um arquivo `.env`, e o `.env.example` mostra quais variáveis precisa. IPs e nomes privados viraram coisas tipo `TAILSCALE_IP` e `example.com`.
@@ -112,6 +116,6 @@ Se quiser usar algum: copia a pasta, `cp .env.example .env`, preenche, `docker c
 ## Pendências
 
 - [ ] **Backup.** Ainda não tenho de verdade, só os snapshots do Minecraft, e eles ficam nos mesmos discos. Primeiro preciso comprar outro HD, depois o plano é restic com uma cópia local e uma fora de casa.
-- [ ] Muita porta de administração ainda tá em `0.0.0.0`. Quero prender só na Tailscale ou no localhost
+- [x] ~~Muita porta de administração ainda tá em `0.0.0.0`~~ Feito: as páginas de administração agora são só pela Tailscale ([como](docs/hardening.pt-BR.md))
 - [ ] Algum alerta quando um serviço ou disco morrer (Uptime Kuma ou ntfy)
 - [ ] Gabinete novo
