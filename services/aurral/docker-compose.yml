@@ -3,7 +3,7 @@ services:
     image: ghcr.io/lklynet/aurral:latest
     container_name: aurral
     ports:
-      - 3030:3001
+      - "TAILSCALE_IP:3030:3001"   # Tailscale only
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:

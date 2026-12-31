@@ -6,7 +6,8 @@ services:
     container_name: mealie
     restart: unless-stopped
     ports:
-      - "9925:9000"
+      - "127.0.0.1:9925:9000"      # for the Cloudflare tunnel
+      - "TAILSCALE_IP:9925:9000"   # for my Glance links
     volumes:
       - /mnt/storage/mealie:/app/data
     environment:

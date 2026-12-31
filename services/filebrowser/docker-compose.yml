@@ -5,7 +5,7 @@ services:
     container_name: filebrowser
     restart: unless-stopped
     ports:
-      - "8091:80"
+      - "TAILSCALE_IP:8091:80"   # Tailscale only
     volumes:
       - /mnt/storage/files:/srv
       - /home/servidor/filebrowser.db:/database/filebrowser.db

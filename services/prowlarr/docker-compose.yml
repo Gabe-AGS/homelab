@@ -5,7 +5,7 @@ services:
     container_name: prowlarr
     restart: unless-stopped
     ports:
-      - "9696:9696"
+      - "TAILSCALE_IP:9696:9696"   # Tailscale only
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:

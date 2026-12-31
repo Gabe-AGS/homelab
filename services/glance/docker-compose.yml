@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     env_file: .env
     ports:
-      - "8585:8080"
+      - "TAILSCALE_IP:8585:8080"   # Tailscale only
     volumes:
       - ./glance.yml:/app/config/glance.yml
       - ./assets:/app/assets

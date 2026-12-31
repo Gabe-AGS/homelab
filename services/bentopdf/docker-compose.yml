@@ -4,7 +4,8 @@ services:
     container_name: BentoPDF
     restart: unless-stopped
     ports:
-      - "3183:8080"
+      - "127.0.0.1:3183:8080"      # for the Cloudflare tunnel
+      - "TAILSCALE_IP:3183:8080"   # for my Glance links
     healthcheck:
       test: ["CMD-SHELL", "nc -z 127.0.0.1 8080 || exit 1"]
       interval: 10s
