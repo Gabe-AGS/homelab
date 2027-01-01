@@ -48,9 +48,9 @@ Uns 29 containers Docker, mais algumas coisas instaladas direto no sistema (Pi-h
 - Navidrome pra música, e [Aurral](services/aurral) pra achar música nova pro Lidarr
 
 **Coisas pessoais**
-- [Immich](services/immich): backup das fotos dos celulares. Basicamente nosso próprio Google Fotos
+- [Immich](services/immich): backup das fotos dos celulares. Uma alternativa self-hosted ao Google Fotos
 - [Vaultwarden](services/vaultwarden): gerenciador de senhas (compatível com Bitwarden), cadastro desligado
-- [Mealie](services/mealie): receitas. Ele importa receita de um link usando IA, achei bem legal
+- [Mealie](services/mealie): receitas. Ele importa receita de um link usando IA
 - [Filebrowser](services/filebrowser), [BentoPDF](services/bentopdf) e [SearXNG](services/searxng) (a barra de busca do meu painel usa ele)
 
 **Sites, e a Miracolo Transportes**
@@ -66,7 +66,7 @@ Uns 29 containers Docker, mais algumas coisas instaladas direto no sistema (Pi-h
 | ![Tela de login do Nextcloud com a logo da Miracolo Transportes](docs/screenshots/nextcloud-login.png) | ![Arquivos no Nextcloud](docs/screenshots/nextcloud.png) |
 
 **Jogos**
-- [Minecraft](services/minecraft) com o modpack COBBLEVERSE (basicamente Pokémon dentro do Minecraft). Só fica ligado quando alguém quer jogar, e faz backup do mundo a cada 6 horas
+- [Minecraft](services/minecraft) com o modpack COBBLEVERSE (Pokémon dentro do Minecraft). Só fica ligado quando alguém quer jogar, e faz backup do mundo a cada 6 horas
 - [Agente do playit](services/playit) pros amigos conectarem
 - [minecraft-control-panel](https://github.com/Gabe-AGS/minecraft-control-panel): uma paginazinha que fiz pro meu sogro ligar e desligar o servidor pelo celular. Tá num repositório separado
 
@@ -91,14 +91,14 @@ Borrei IPs, IDs e qualquer coisa privada.
 
 ## Automação
 
-A pasta [`scripts/`](scripts/) tem o que mantém o servidor funcionando sem eu ficar de babá:
+A pasta [`scripts/`](scripts/) tem a automação que cuida da manutenção de rotina:
 
 - **E-mails de saúde dos discos:** smartd + um script em Bash + timers do systemd. Um relatório toda manhã às 8h, um semanal às segundas e um alerta na hora se algum disco começar a dar problema.
 - **Atualizador do Docker:** um botão no meu painel Glance chama uma API pequena em Python, protegida por token, que roda o script de atualização em segundo plano, uma atualização por vez.
 
 ## Segurança
 
-Toda página de administração (os *arr, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) só responde no endereço da Tailscale, os apps públicos só no `127.0.0.1` pro túnel, e o MariaDB só pro servidor e os containers dele. As únicas coisas abertas no meu Wi-Fi são SSH, DNS, Jellyfin e Jellyseerr, de propósito. [Aqui explico como fiz](docs/hardening.pt-BR.md), incluindo o problema da ordem no boot.
+Toda página de administração (os *arr, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) só responde no endereço da Tailscale, os apps públicos só no `127.0.0.1` pro túnel, e o MariaDB só pro servidor e os containers dele. Só SSH, DNS, Jellyfin e Jellyseerr continuam acessíveis pelo Wi-Fi. Detalhes em [docs/hardening.pt-BR.md](docs/hardening.pt-BR.md).
 
 ## Sobre as configs
 

@@ -8,7 +8,7 @@ Esse foi o problema mais difícil que já tive com o servidor, principalmente po
 
 Depois de um tempo ligado, um dos discos simplesmente caía, como se alguém tivesse puxado o cabo. O que usava aquele disco parava de funcionar até eu reiniciar. Nunca acontecia logo depois de ligar, só depois de um tempo rodando.
 
-Na época o servidor ainda era basicamente o PC antigo do meu pai, com a fonte original. Tinha o SSD de 120 GB e os HDs de 1 TB e 2 TB.
+Na época o servidor ainda era praticamente o PC antigo do meu pai, com a fonte original. Tinha o SSD de 120 GB e os HDs de 1 TB e 2 TB.
 
 ## O que eu tentei
 

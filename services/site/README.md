@@ -9,7 +9,7 @@ My website, [projetobr.com](https://projetobr.com). It used to be WordPress, now
 
 ## Why I replaced WordPress
 
-The site was mostly a front page with links. A static page has no database, no login page and no plugins, so there's basically nothing to attack and nothing to update except nginx. It also loads instantly.
+The site was mostly a front page with links. A static page has no database, no login page and no plugins, so there's very little to attack and nothing to update except nginx. It also loads instantly.
 
 ## Notes on the config
 

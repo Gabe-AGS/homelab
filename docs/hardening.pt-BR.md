@@ -1,51 +1,51 @@
-# Fechando as páginas de administração pro Wi-Fi
+# Restringindo as interfaces de administração à Tailscale
 
 [English](hardening.md)
 
-Por muito tempo quase todo serviço desse servidor escutava em `0.0.0.0`, que significa "responder em todas as redes". Nada estava aberto pra internet (sem redirecionamento de porta e sem IPv6 público), mas qualquer um no meu Wi-Fi conseguia chegar no Radarr, qBittorrent, Cockpit, painel do Pi-hole, MariaDB e por aí vai. Visita, TV smart, celular com vírus: todo mundo.
+A maioria dos serviços desse servidor escutava em `0.0.0.0`, ou seja, em todas as interfaces de rede. Nada estava acessível pela internet (não há redirecionamento de porta nem IPv6 público), mas qualquer aparelho no Wi-Fi de casa conseguia acessar o Radarr, o qBittorrent, o Cockpit, o painel do Pi-hole e o MariaDB.
 
-Como eu já administro tudo pela Tailscale, fechei cada serviço só pras redes que ele realmente precisa.
+Como toda a administração já é feita pela Tailscale, cada serviço agora escuta apenas nas interfaces de que realmente precisa.
 
-## Passo 1: ver o que tá aberto de verdade
+## Levantamento
 
 ```bash
 sudo ss -tlnpH | awk '{print $4, $6}' | grep -vE '^(127\.|\[::1\]|100\.)' | sort -u
-ip -6 addr show scope global      # tem IPv6 público? (fd7a:... é da Tailscale, não é público)
+ip -6 addr show scope global      # fd7a:... é o endereço da Tailscale, não é público
 ```
 
-Isso me deu a lista. Depois conferi as rotas do Cloudflare Tunnel, porque todo site público tinha que continuar funcionando: todas apontam pra `localhost`, menos o painel do Minecraft, que aponta pro IP da Tailscale.
+Também conferi as rotas do Cloudflare Tunnel, já que todos os sites públicos precisavam continuar funcionando. Todas apontam para `localhost`, exceto o painel do Minecraft, que aponta para o IP da Tailscale.
 
-## A regra
+## Regra de bind
 
-| Tipo de serviço | Escuta em | Por quê |
+| Tipo de serviço | Escuta em | Motivo |
 | --- | --- | --- |
-| Páginas de administração (*arr, Glance, Immich, Filebrowser, Cockpit…) | Só IP da Tailscale | Só meus aparelhos precisam |
-| Públicos pela Cloudflare (Mealie, BentoPDF, Nextcloud…) | `127.0.0.1` (+ IP da Tailscale se o Glance tem link) | O cloudflared roda na mesma máquina, então localhost basta |
-| MariaDB | `127.0.0.1` + `172.17.0.1` | O próprio servidor e os containers do WordPress (`host.docker.internal`) |
-| DNS do Pi-hole (53), SSH (22), Jellyfin, Jellyseerr | tudo, de propósito | A casa precisa de DNS, o SSH é minha entrada se a Tailscale cair, e Jellyfin/Jellyseerr já são públicos com login próprio + fail2ban |
+| Interfaces de administração (*arr, Glance, Immich, Filebrowser, Cockpit) | IP da Tailscale | Só meus aparelhos usam |
+| Públicos pela Cloudflare (Mealie, BentoPDF, Nextcloud) | `127.0.0.1`, mais o IP da Tailscale quando o Glance tem link | O cloudflared roda no mesmo host |
+| MariaDB | `127.0.0.1` e `172.17.0.1` | O host e os containers do WordPress (`host.docker.internal`) |
+| DNS do Pi-hole (53), SSH (22), Jellyfin, Jellyseerr | Todas as interfaces | A casa toda precisa de DNS, o SSH é o acesso de reserva se a Tailscale falhar, e Jellyfin e Jellyseerr já são públicos, com autenticação própria e fail2ban |
 
-## O pulo do gato: prender num IP que ainda não existe
+## Serviços que iniciam antes da Tailscale
 
-Se um serviço prende no IP da Tailscale e inicia antes da Tailscale no boot, ele falha com "cannot assign requested address". Uma configuração do kernel resolve pra todos:
+Um serviço preso ao IP da Tailscale falha no boot com "cannot assign requested address" se iniciar antes de o `tailscaled` configurar a interface. Permitir bind em endereço não local resolve isso para todos os serviços:
 
 ```bash
 echo 'net.ipv4.ip_nonlocal_bind = 1' | sudo tee /etc/sysctl.d/90-nonlocal-bind.conf
 sudo sysctl --system
 ```
 
-Reiniciei depois pra ter certeza. Tudo voltou sozinho.
+Um reboot completo confirmou que todos os serviços sobem corretamente.
 
-## Como cada um foi feito
+## Configuração por serviço
 
-**Serviços Docker:** só a linha da porta em cada `docker-compose.yml` (os arquivos em [`services/`](../services) já estão assim):
+**Serviços Docker:** o mapeamento de porta em cada `docker-compose.yml` (já aplicado nos arquivos em [`services/`](../services)):
 
 ```yaml
 ports:
-  - "TAILSCALE_IP:7878:7878"      # painel de administração, só Tailscale
-  - "127.0.0.1:9925:9000"         # app público, pro túnel
+  - "TAILSCALE_IP:7878:7878"      # interface de administração, só Tailscale
+  - "127.0.0.1:9925:9000"         # app público, acessado pelo túnel
 ```
 
-**Caddy** (Vaultwarden com HTTPS na tailnet): uma linha `bind` em cada bloco do `/etc/caddy/Caddyfile`:
+**Caddy** (HTTPS do Vaultwarden na tailnet): uma diretiva `bind` em cada bloco do `/etc/caddy/Caddyfile`:
 
 ```
 https://meu-servidor.minha-tailnet.ts.net:8087 {
@@ -54,14 +54,14 @@ https://meu-servidor.minha-tailnet.ts.net:8087 {
 }
 ```
 
-**Navidrome:** um override do systemd, `/etc/systemd/system/navidrome.service.d/listen.conf`:
+**Navidrome:** drop-in do systemd em `/etc/systemd/system/navidrome.service.d/listen.conf`:
 
 ```ini
 [Service]
 Environment=ND_ADDRESS=TAILSCALE_IP
 ```
 
-**Cockpit:** ele é iniciado por um socket do systemd, então o override vai no socket, `/etc/systemd/system/cockpit.socket.d/listen.conf`. O `ListenStream=` vazio apaga o padrão antes:
+**Cockpit:** iniciado por um socket do systemd, então o drop-in fica no socket, em `/etc/systemd/system/cockpit.socket.d/listen.conf`. O `ListenStream=` vazio zera o valor padrão:
 
 ```ini
 [Socket]
@@ -70,24 +70,24 @@ ListenStream=TAILSCALE_IP:9090
 FreeBind=yes
 ```
 
-**Painel do Pi-hole** (o DNS continua aberto pra casa toda):
+**Interface web do Pi-hole** (o DNS continua disponível para a rede local):
 
 ```bash
 sudo pihole-FTL --config webserver.port '127.0.0.1:80o,TAILSCALE_IP:80o,TAILSCALE_IP:443os'
 ```
 
-**MariaDB:** no `/etc/my.cnf.d/server.cnf` (o MariaDB aceita mais de um endereço):
+**MariaDB:** no `/etc/my.cnf.d/server.cnf` (aceita vários endereços):
 
 ```ini
 bind-address = 127.0.0.1,172.17.0.1
 ```
 
-**qBittorrent:** esse precisava de ordem. Radarr, Sonarr e Lidarr acessavam o qBittorrent por `host.docker.internal`, então primeiro troquei o host do cliente de download deles pro IP da Tailscale, e só depois coloquei o endereço da interface web do qBittorrent no IP da Tailscale. Aproveitei e desliguei as opções de "pular autenticação".
+**qBittorrent:** aqui a ordem importa. Radarr, Sonarr e Lidarr acessavam o qBittorrent por `host.docker.internal`, então primeiro o host do cliente de download deles foi trocado para o IP da Tailscale, e só depois o endereço da interface web do qBittorrent foi fixado no IP da Tailscale. As opções de ignorar autenticação também foram desativadas.
 
-**Meus serviços em Python** (o [painel do Minecraft](https://github.com/Gabe-AGS/minecraft-control-panel) e a [API do atualizador](../scripts/docker-updater)): `LISTEN=TAILSCALE_IP` nos arquivos de ambiente.
+**Serviços próprios em Python** ([painel do Minecraft](https://github.com/Gabe-AGS/minecraft-control-panel) e a [API do atualizador](../scripts/docker-updater)): `LISTEN=TAILSCALE_IP` nos arquivos de ambiente.
 
 ## Resultado
 
-Depois de reiniciar, as únicas coisas respondendo no Wi-Fi são SSH, DNS, Jellyfin e Jellyseerr. O resto é só Tailscale ou só localhost, e todos os sites públicos continuam funcionando.
+Depois de um reboot, os únicos serviços acessíveis pela rede local são SSH, DNS, Jellyfin e Jellyseerr. O resto fica restrito à Tailscale ou ao localhost, e todos os sites públicos continuam funcionando.
 
-[← voltar pro homelab](../README.pt-BR.md)
+[← voltar para o homelab](../README.pt-BR.md)

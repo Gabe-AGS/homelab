@@ -8,7 +8,7 @@ This was the hardest problem I've had with the server, mostly because every test
 
 After the server had been on for a while, one of the drives would just drop out, like someone had pulled the cable. Whatever was using that drive broke until I rebooted. It never happened right after booting, only after some time running.
 
-Back then the server was still basically my dad's old PC, with its original power supply. It had the 120 GB SSD plus the 1 TB and 2 TB HDDs.
+Back then the server was still mostly my dad's old PC, with its original power supply. It had the 120 GB SSD plus the 1 TB and 2 TB HDDs.
 
 ## What I tried
 

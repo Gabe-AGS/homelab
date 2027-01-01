@@ -1,10 +1,10 @@
 # scripts
 
-The automation that keeps the server running without me babysitting it.
+Automation for routine maintenance on the server.
 
 ## smart-report: daily disk health emails
 
-After the drives on this server started disconnecting at random ([long story](../docs/case-study-psu.md)), I didn't want to find out about a disk problem by losing data. So now the server emails me about its disks every day.
+After the drives on this server started disconnecting at random ([details](../docs/case-study-psu.md)), I didn't want to find out about a disk problem by losing data. So now the server emails me about its disks every day.
 
 How it fits together:
 
@@ -35,7 +35,7 @@ sudo /usr/local/bin/smart-report.sh daily               # send one now to test
 
 My Glance dashboard has a **Docker updater** button. It calls a tiny Python API, which runs the update script in the background.
 
-**[`docker_updater.sh`](docker-updater/docker_updater.sh)** goes through every Docker Compose project, pulls the new images and recreates only the containers that changed. A few things I added after it bit me:
+**[`docker_updater.sh`](docker-updater/docker_updater.sh)** goes through every Docker Compose project, pulls the new images and recreates only the containers that changed. Changes made after problems with the first version:
 
 - **It keeps going if one project fails**, and lists the failures at the end (exit code 1), instead of saying "update complete" no matter what.
 - **Minecraft only gets its image downloaded.** It's started on demand from my [control panel](https://github.com/Gabe-AGS/minecraft-control-panel), so `docker compose up -d` here would turn it on for nothing.

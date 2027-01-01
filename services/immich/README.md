@@ -1,6 +1,6 @@
 # Immich
 
-Photo and video backup from our phones. Basically our own Google Photos, with face recognition and search ("beach", "dog").
+Photo and video backup from our phones. A self-hosted alternative to Google Photos, with face recognition and search ("beach", "dog").
 
 | | |
 | --- | --- |

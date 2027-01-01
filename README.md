@@ -48,9 +48,9 @@ Around 29 Docker containers, plus a few things installed directly on the system 
 - Navidrome for music, and [Aurral](services/aurral) to find new music for Lidarr
 
 **Personal stuff**
-- [Immich](services/immich): photo backup from our phones. Basically our own Google Photos
+- [Immich](services/immich): photo backup from our phones. A self-hosted alternative to Google Photos
 - [Vaultwarden](services/vaultwarden): password manager (Bitwarden compatible), signups off
-- [Mealie](services/mealie): recipes. It can import a recipe from a link using AI, which is pretty cool
+- [Mealie](services/mealie): recipes. It can import a recipe from a link using AI
 - [Filebrowser](services/filebrowser), [BentoPDF](services/bentopdf) and [SearXNG](services/searxng) (my dashboard search bar uses it)
 
 **Websites, and Miracolo Transportes**
@@ -66,7 +66,7 @@ Around 29 Docker containers, plus a few things installed directly on the system 
 | ![Nextcloud login page with the Miracolo Transportes logo](docs/screenshots/nextcloud-login.png) | ![Nextcloud files](docs/screenshots/nextcloud.png) |
 
 **Games**
-- [Minecraft](services/minecraft) with the COBBLEVERSE modpack (basically Pokémon inside Minecraft). It only runs when someone wants to play, and backs up the world every 6 hours
+- [Minecraft](services/minecraft) with the COBBLEVERSE modpack (Pokémon inside Minecraft). It only runs when someone wants to play, and backs up the world every 6 hours
 - [playit agent](services/playit) so friends can connect
 - [minecraft-control-panel](https://github.com/Gabe-AGS/minecraft-control-panel): a little page I made so my father-in-law can turn the server on and off from his phone. It's in its own repo
 
@@ -91,14 +91,14 @@ I blurred IPs, IDs and anything private.
 
 ## Automation
 
-The [`scripts/`](scripts/) folder has the stuff that keeps the server running without me babysitting it:
+The [`scripts/`](scripts/) folder has the automation that handles routine maintenance:
 
 - **Disk health emails:** smartd + a Bash script + systemd timers. A report every morning at 8am, a weekly one on Mondays, and an alert right away if a disk starts acting up.
 - **Docker updater:** a button on my Glance dashboard calls a small token-protected Python API, which runs the update script in the background, one update at a time.
 
 ## Hardening
 
-Every admin page (the *arr apps, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) only answers on the Tailscale address, public apps only on `127.0.0.1` for the tunnel, and MariaDB only for the server and its containers. The only things open on my Wi-Fi are SSH, DNS, Jellyfin and Jellyseerr, on purpose. [Here's how I did it](docs/hardening.md), including the boot-order catch.
+Every admin page (the *arr apps, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) only answers on the Tailscale address, public apps only on `127.0.0.1` for the tunnel, and MariaDB only for the server and its containers. Only SSH, DNS, Jellyfin and Jellyseerr remain reachable from the Wi-Fi. Details in [docs/hardening.md](docs/hardening.md).
 
 ## About the configs
 
