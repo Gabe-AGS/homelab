@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get the repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Bash scripts (shellcheck)
         run: find scripts ci -name '*.sh' -print0 | xargs -0 shellcheck
