@@ -1,0 +1,29 @@
+# Runs on every push: checks that scripts and config files are valid
+# before they get applied to the server. It only reads the files in this
+# repo; it has no access to the server itself.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the repo
+        uses: actions/checkout@v4
+
+      - name: Bash scripts (shellcheck)
+        run: find scripts ci -name '*.sh' -print0 | xargs -0 shellcheck
+
+      - name: YAML syntax (yamllint)
+        run: |
+          pip install --quiet yamllint
+          yamllint services/
+
+      - name: Compose files (docker compose config)
+        run: ./ci/check-compose.sh
+
+      - name: Python compiles
+        run: python3 -m py_compile scripts/docker-updater/docker-updater-api.py

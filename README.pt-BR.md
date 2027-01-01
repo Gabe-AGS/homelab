@@ -1,5 +1,7 @@
 # homelab
 
+[![checks](https://github.com/Gabe-AGS/homelab/actions/workflows/checks.yml/badge.svg)](https://github.com/Gabe-AGS/homelab/actions/workflows/checks.yml)
+
 [English](README.md)
 
 Esse é meu servidor caseiro. É o PC antigo do meu pai que eu transformei em servidor com Arch Linux, e acabou tendo bem mais coisa do que eu planejava: as fotos da família, filmes e séries, gerenciador de senhas, um servidor de Minecraft pros meus cunhados jogarem com seus amigos, meu site, e também o site e a nuvem de arquivos da [Miracolo Transportes](https://miracolotransportes.com).
@@ -99,6 +101,16 @@ A pasta [`scripts/`](scripts/) tem a automação que cuida da manutenção de ro
 ## Segurança
 
 Toda página de administração (os *arr, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) só responde no endereço da Tailscale, os apps públicos só no `127.0.0.1` pro túnel, e o MariaDB só pro servidor e os containers dele. Só SSH, DNS, Jellyfin e Jellyseerr continuam acessíveis pelo Wi-Fi. Detalhes em [docs/hardening.pt-BR.md](docs/hardening.pt-BR.md).
+
+## Como eu faço mudanças
+
+Primeiro o repositório, depois o servidor:
+
+1. Edito o arquivo aqui no repositório, no meu PC.
+2. `git push`. O GitHub Actions verifica os scripts Bash com shellcheck, o YAML com yamllint, cada arquivo compose com `docker compose config` e o código Python ([workflow](.github/workflows/checks.yml)).
+3. Só quando a verificação fica verde eu aplico a mudança no servidor: copio o arquivo (trocando `TAILSCALE_IP` pelo endereço real) e rodo `docker compose up -d`.
+
+As verificações só leem os arquivos deste repositório e nunca mexem no servidor. Elas pegam erros de sintaxe e erros comuns de script, não se o serviço funciona de verdade, então eu ainda confiro o serviço depois de aplicar a mudança.
 
 ## Sobre as configs
 

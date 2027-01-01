@@ -1,5 +1,7 @@
 # homelab
 
+[![checks](https://github.com/Gabe-AGS/homelab/actions/workflows/checks.yml/badge.svg)](https://github.com/Gabe-AGS/homelab/actions/workflows/checks.yml)
+
 [Português](README.pt-BR.md)
 
 This is my home server. It's my dad's old PC that I turned into a server running Arch Linux, and it ended up with way more stuff on it than I planned: our family photos, movies and series, a password manager, a Minecraft server for my in-laws to play with their, my website, and also the website and file cloud for [Miracolo Transportes](https://miracolotransportes.com).
@@ -99,6 +101,16 @@ The [`scripts/`](scripts/) folder has the automation that handles routine mainte
 ## Hardening
 
 Every admin page (the *arr apps, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) only answers on the Tailscale address, public apps only on `127.0.0.1` for the tunnel, and MariaDB only for the server and its containers. Only SSH, DNS, Jellyfin and Jellyseerr remain reachable from the Wi-Fi. Details in [docs/hardening.md](docs/hardening.md).
+
+## How I make changes
+
+The repo comes first, the server second:
+
+1. Edit the file here in the repo, on my PC.
+2. `git push`. GitHub Actions then checks the Bash scripts with shellcheck, the YAML with yamllint, every compose file with `docker compose config`, and the Python code ([workflow](.github/workflows/checks.yml)).
+3. Only when the check is green do I apply the change on the server: copy the file over (replacing `TAILSCALE_IP` with the real address) and run `docker compose up -d`.
+
+The checks only read the files in this repo and never touch the server. They catch syntax errors and common scripting mistakes, not whether a service actually works, so I still check the service after applying a change.
 
 ## About the configs
 

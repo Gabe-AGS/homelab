@@ -20,7 +20,7 @@ pages:
   # ── PAGE 1: HOME ─────────────────────────────────────────
   - name: Home
     hide-desktop-navigation: true
-    head-widgets: 
+    head-widgets:
       - type: search
         hide-header: true
         search-engine: http://TAILSCALE_IP:8097/search?q=
@@ -33,7 +33,7 @@ pages:
     columns:
       # ── LEFT COLUMN ──────────────────────────────────────
       - size: small
-        widgets:          
+        widgets:
 
           - type: clock
             hide-title: true
@@ -56,7 +56,7 @@ pages:
               - title: Docker updater
                 url: http://TAILSCALE_IP:8890/update?token=${UPDATER_TOKEN}
                 icon: si:docker
- 
+
       # ── MIDDLE COLUMN ────────────────────────────────────
       - size: full
         widgets:
@@ -185,7 +185,7 @@ pages:
                 - title: Stop server
                   url: http://TAILSCALE_IP:8889/valheim/stop
                   icon: si:citrix
-              
+
           - type: videos
             title: YouTube
             channels:
@@ -198,22 +198,22 @@ pages:
           - type: bookmarks
             title: Links Rápidos
             groups:
-              - title:        
+              - title:
                 links:
                 - title: cloudflare
                   url: https://dash.cloudflare.com
                   icon: si:cloudflare
-              - title:           
+              - title:
                 links:
                 - title: ProtonMail
                   url: https://mail.proton.me
                   icon: si:protonmail
-              - title:       
+              - title:
                 links:
                 - title: Github
                   url: https://github.com
                   icon: si:github
-              - title:       
+              - title:
                 links:
                 - title: Claude
                   url: https://claude.ai
@@ -227,7 +227,7 @@ pages:
                 links:
                 - title: Tailscale
                   url: https://login.tailscale.com/admin
-                  icon: si:tailscale 
+                  icon: si:tailscale
 
       # ── RIGHT COLUMN ─────────────────────────────────────
       - size: small
@@ -250,7 +250,7 @@ pages:
                   "/host-storage":
                     name: HDDs (mergerfs)
                     hide: false
-          
+
           - type: custom-api
             title: Epic Games Free Games
             style: horizontal-list
@@ -302,7 +302,7 @@ pages:
                 {{ else }}
                   <p class="color-negative">Error fetching Epic Games data.</p>
                 {{ end }}
-              </div>    
+              </div>
 
           - type: custom-api
             title: Steam Specials
