@@ -1,10 +1,8 @@
 # homelab
 
-[![checks](https://github.com/Gabe-AGS/homelab/actions/workflows/checks.yml/badge.svg)](https://github.com/Gabe-AGS/homelab/actions/workflows/checks.yml)
-
 [English](README.md)
 
-Esse é meu servidor caseiro. É o PC antigo do meu pai que eu transformei em servidor com Arch Linux, e acabou tendo bem mais coisa do que eu planejava: as fotos da família, filmes e séries, gerenciador de senhas, um servidor de Minecraft pros meus cunhados jogarem com seus amigos, meu site, e também o site e a nuvem de arquivos da [Miracolo Transportes](https://miracolotransportes.com).
+Esse é meu servidor caseiro. É o PC antigo do meu pai que eu transformei em servidor com Arch Linux, e acabou tendo bem mais coisa do que eu planejava: as fotos da família, filmes e séries, gerenciador de senhas, um servidor de Minecraft pros amigos, meu site, e também o site e a nuvem de arquivos da [Miracolo Transportes](https://miracolotransportes.com).
 
 Não tenho acesso ao roteador, então nada aqui usa redirecionamento de porta. Tudo sai por túneis (explico melhor lá embaixo).
 
@@ -50,9 +48,9 @@ Uns 29 containers Docker, mais algumas coisas instaladas direto no sistema (Pi-h
 - Navidrome pra música, e [Aurral](services/aurral) pra achar música nova pro Lidarr
 
 **Coisas pessoais**
-- [Immich](services/immich): backup das fotos dos celulares. Uma alternativa self-hosted ao Google Fotos
+- [Immich](services/immich): backup das fotos dos celulares. Basicamente nosso próprio Google Fotos
 - [Vaultwarden](services/vaultwarden): gerenciador de senhas (compatível com Bitwarden), cadastro desligado
-- [Mealie](services/mealie): receitas. Ele importa receita de um link usando IA
+- [Mealie](services/mealie): receitas. Ele importa receita de um link usando IA, achei bem legal
 - [Filebrowser](services/filebrowser), [BentoPDF](services/bentopdf) e [SearXNG](services/searxng) (a barra de busca do meu painel usa ele)
 
 **Sites, e a Miracolo Transportes**
@@ -68,7 +66,7 @@ Uns 29 containers Docker, mais algumas coisas instaladas direto no sistema (Pi-h
 | ![Tela de login do Nextcloud com a logo da Miracolo Transportes](docs/screenshots/nextcloud-login.png) | ![Arquivos no Nextcloud](docs/screenshots/nextcloud.png) |
 
 **Jogos**
-- [Minecraft](services/minecraft) com o modpack COBBLEVERSE (Pokémon dentro do Minecraft). Só fica ligado quando alguém quer jogar, e faz backup do mundo a cada 6 horas
+- [Minecraft](services/minecraft) com o modpack COBBLEVERSE (basicamente Pokémon dentro do Minecraft). Só fica ligado quando alguém quer jogar, e faz backup do mundo a cada 6 horas
 - [Agente do playit](services/playit) pros amigos conectarem
 - [minecraft-control-panel](https://github.com/Gabe-AGS/minecraft-control-panel): uma paginazinha que fiz pro meu sogro ligar e desligar o servidor pelo celular. Tá num repositório separado
 
@@ -93,24 +91,14 @@ Borrei IPs, IDs e qualquer coisa privada.
 
 ## Automação
 
-A pasta [`scripts/`](scripts/) tem a automação que cuida da manutenção de rotina:
+A pasta [`scripts/`](scripts/) tem o que mantém o servidor funcionando sem eu ficar de babá:
 
 - **E-mails de saúde dos discos:** smartd + um script em Bash + timers do systemd. Um relatório toda manhã às 8h, um semanal às segundas e um alerta na hora se algum disco começar a dar problema.
 - **Atualizador do Docker:** um botão no meu painel Glance chama uma API pequena em Python, protegida por token, que roda o script de atualização em segundo plano, uma atualização por vez.
 
 ## Segurança
 
-Toda página de administração (os *arr, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) só responde no endereço da Tailscale, os apps públicos só no `127.0.0.1` pro túnel, e o MariaDB só pro servidor e os containers dele. Só SSH, DNS, Jellyfin e Jellyseerr continuam acessíveis pelo Wi-Fi. Detalhes em [docs/hardening.pt-BR.md](docs/hardening.pt-BR.md).
-
-## Como eu faço mudanças
-
-Primeiro o repositório, depois o servidor:
-
-1. Edito o arquivo aqui no repositório, no meu PC.
-2. `git push`. O GitHub Actions verifica os scripts Bash com shellcheck, o YAML com yamllint, cada arquivo compose com `docker compose config` e o código Python ([workflow](.github/workflows/checks.yml)).
-3. Só quando a verificação fica verde eu aplico a mudança no servidor: copio o arquivo (trocando `TAILSCALE_IP` pelo endereço real) e rodo `docker compose up -d`.
-
-As verificações só leem os arquivos deste repositório e nunca mexem no servidor. Elas pegam erros de sintaxe e erros comuns de script, não se o serviço funciona de verdade, então eu ainda confiro o serviço depois de aplicar a mudança.
+Toda página de administração (os *arr, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) só responde no endereço da Tailscale, os apps públicos só no `127.0.0.1` pro túnel, e o MariaDB só pro servidor e os containers dele. As únicas coisas abertas no meu Wi-Fi são SSH, DNS, Jellyfin e Jellyseerr, de propósito. [Aqui explico como fiz](docs/hardening.pt-BR.md), incluindo o problema da ordem no boot.
 
 ## Sobre as configs
 
@@ -121,6 +109,11 @@ Se quiser usar algum: copia a pasta, `cp .env.example .env`, preenche, `docker c
 ## Problemas que já enfrentei
 
 - **HDs desconectando do nada.** Era a fonte. [História completa aqui](docs/case-study-psu.pt-BR.md).
+- **Um fail2ban que nunca tinha banido ninguém.** IP errado no log, regex que não batia e ban local que não funciona atrás de túnel. [História completa](docs/case-study-fail2ban-cloudflare.pt-BR.md).
+- **Um script de atualização que pulou dois serviços por meses.** Dois caminhos sem a `/` no começo. [História completa](docs/case-study-updater.pt-BR.md).
+- **Pi-hole e libvirt brigando pelo dnsmasq.** [História completa](docs/case-study-pihole-libvirt.pt-BR.md).
+- **Mandar newsletter pelo Proton sem ser bloqueado.** Erros SMTP 553 e 450, banco que subia atrasado e muito bounce. [História completa](docs/case-study-listmonk-proton.pt-BR.md).
+- **Um site que só estava fora do ar pra mim.** Descartando o servidor camada por camada até descobrir que era a rota da operadora. [História completa](docs/case-study-isp-routing.pt-BR.md).
 - **Uma ferramenta de Git que conectava mas não clonava nada.** Problema de MTU no IPv6: pacote pequeno passava, pacote grande sumia. Trocar pra IPv4 resolveu.
 - **Uma rede do Docker por cima da rede de casa.** O Docker deu `192.168.0.0/20` pra um projeto do compose, e essa faixa inclui minha `192.168.x.0/24`. Resolve com `default-address-pools` no `/etc/docker/daemon.json`.
 - **Sem acesso ao roteador**, por isso tudo roda em túnel.
@@ -129,5 +122,6 @@ Se quiser usar algum: copia a pasta, `cp .env.example .env`, preenche, `docker c
 
 - [ ] **Backup.** Ainda não tenho de verdade, só os snapshots do Minecraft, e eles ficam nos mesmos discos. Primeiro preciso comprar outro HD, depois o plano é restic com uma cópia local e uma fora de casa.
 - [x] ~~Muita porta de administração ainda tá em `0.0.0.0`~~ Feito: as páginas de administração agora são só pela Tailscale ([como](docs/hardening.pt-BR.md))
+- [ ] Parar de usar `:latest` em tudo
 - [ ] Algum alerta quando um serviço ou disco morrer (Uptime Kuma ou ntfy)
 - [ ] Gabinete novo

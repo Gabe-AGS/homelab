@@ -1,0 +1,11 @@
+# /etc/fail2ban/jail.d/jellyfin.local  -> chmod 600, it holds an API token
+# Jellyfin is only reachable through the Cloudflare Tunnel, so a local firewall ban
+# would do nothing. The cloudflare-token action blocks the IP at Cloudflare instead.
+# Check /etc/fail2ban/action.d/cloudflare-token.conf for the parameter names in your version.
+[jellyfin]
+enabled      = true
+backend      = systemd
+# Jellyfin's container logs to journald with tag "jellyfin" (see services/jellyfin)
+journalmatch = CONTAINER_TAG=jellyfin
+filter       = jellyfin
+action       = cloudflare-token[cfzone="CLOUDFLARE_ZONE_ID", cftoken="CLOUDFLARE_API_TOKEN"]

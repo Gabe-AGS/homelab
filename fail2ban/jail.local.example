@@ -1,0 +1,7 @@
+# /etc/fail2ban/jail.local (global defaults only)
+[DEFAULT]
+# localhost, the home network and Tailscale (CGNAT range) are never banned
+ignoreip = 127.0.0.1/8 ::1 192.168.x.0/24 100.64.0.0/10
+bantime  = 1h
+findtime = 10m
+maxretry = 5

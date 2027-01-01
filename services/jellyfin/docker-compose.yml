@@ -5,6 +5,11 @@ services:
     container_name: jellyfin
     restart: unless-stopped
     network_mode: host
+    # logs go to the journal so fail2ban can read them (see fail2ban/)
+    logging:
+      driver: journald
+      options:
+        tag: jellyfin
     volumes:
       - /var/lib/jellyfin:/config
       - /etc/jellyfin:/etc/jellyfin

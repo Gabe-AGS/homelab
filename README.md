@@ -1,10 +1,8 @@
 # homelab
 
-[![checks](https://github.com/Gabe-AGS/homelab/actions/workflows/checks.yml/badge.svg)](https://github.com/Gabe-AGS/homelab/actions/workflows/checks.yml)
-
 [Português](README.pt-BR.md)
 
-This is my home server. It's my dad's old PC that I turned into a server running Arch Linux, and it ended up with way more stuff on it than I planned: our family photos, movies and series, a password manager, a Minecraft server for my in-laws to play with their, my website, and also the website and file cloud for [Miracolo Transportes](https://miracolotransportes.com).
+This is my home server. It's my dad's old PC that I turned into a server running Arch Linux, and it ended up with way more stuff on it than I planned: our family photos, movies and series, a password manager, a Minecraft server for my friends, my website, and also the website and file cloud for [Miracolo Transportes](https://miracolotransportes.com).
 
 I don't have access to the router, so nothing here uses port forwarding. Everything goes out through tunnels (more on that below).
 
@@ -50,9 +48,9 @@ Around 29 Docker containers, plus a few things installed directly on the system 
 - Navidrome for music, and [Aurral](services/aurral) to find new music for Lidarr
 
 **Personal stuff**
-- [Immich](services/immich): photo backup from our phones. A self-hosted alternative to Google Photos
+- [Immich](services/immich): photo backup from our phones. Basically our own Google Photos
 - [Vaultwarden](services/vaultwarden): password manager (Bitwarden compatible), signups off
-- [Mealie](services/mealie): recipes. It can import a recipe from a link using AI
+- [Mealie](services/mealie): recipes. It can import a recipe from a link using AI, which is pretty cool
 - [Filebrowser](services/filebrowser), [BentoPDF](services/bentopdf) and [SearXNG](services/searxng) (my dashboard search bar uses it)
 
 **Websites, and Miracolo Transportes**
@@ -68,7 +66,7 @@ Around 29 Docker containers, plus a few things installed directly on the system 
 | ![Nextcloud login page with the Miracolo Transportes logo](docs/screenshots/nextcloud-login.png) | ![Nextcloud files](docs/screenshots/nextcloud.png) |
 
 **Games**
-- [Minecraft](services/minecraft) with the COBBLEVERSE modpack (Pokémon inside Minecraft). It only runs when someone wants to play, and backs up the world every 6 hours
+- [Minecraft](services/minecraft) with the COBBLEVERSE modpack (basically Pokémon inside Minecraft). It only runs when someone wants to play, and backs up the world every 6 hours
 - [playit agent](services/playit) so friends can connect
 - [minecraft-control-panel](https://github.com/Gabe-AGS/minecraft-control-panel): a little page I made so my father-in-law can turn the server on and off from his phone. It's in its own repo
 
@@ -93,24 +91,14 @@ I blurred IPs, IDs and anything private.
 
 ## Automation
 
-The [`scripts/`](scripts/) folder has the automation that handles routine maintenance:
+The [`scripts/`](scripts/) folder has the stuff that keeps the server running without me babysitting it:
 
 - **Disk health emails:** smartd + a Bash script + systemd timers. A report every morning at 8am, a weekly one on Mondays, and an alert right away if a disk starts acting up.
 - **Docker updater:** a button on my Glance dashboard calls a small token-protected Python API, which runs the update script in the background, one update at a time.
 
 ## Hardening
 
-Every admin page (the *arr apps, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) only answers on the Tailscale address, public apps only on `127.0.0.1` for the tunnel, and MariaDB only for the server and its containers. Only SSH, DNS, Jellyfin and Jellyseerr remain reachable from the Wi-Fi. Details in [docs/hardening.md](docs/hardening.md).
-
-## How I make changes
-
-The repo comes first, the server second:
-
-1. Edit the file here in the repo, on my PC.
-2. `git push`. GitHub Actions then checks the Bash scripts with shellcheck, the YAML with yamllint, every compose file with `docker compose config`, and the Python code ([workflow](.github/workflows/checks.yml)).
-3. Only when the check is green do I apply the change on the server: copy the file over (replacing `TAILSCALE_IP` with the real address) and run `docker compose up -d`.
-
-The checks only read the files in this repo and never touch the server. They catch syntax errors and common scripting mistakes, not whether a service actually works, so I still check the service after applying a change.
+Every admin page (the *arr apps, Glance, Immich, Cockpit, Pi-hole, qBittorrent…) only answers on the Tailscale address, public apps only on `127.0.0.1` for the tunnel, and MariaDB only for the server and its containers. The only things open on my Wi-Fi are SSH, DNS, Jellyfin and Jellyseerr, on purpose. [Here's how I did it](docs/hardening.md), including the boot-order catch.
 
 ## About the configs
 
@@ -121,6 +109,11 @@ If you want to use one: copy the folder, `cp .env.example .env`, fill it in, `do
 ## Problems I've run into
 
 - **Drives disconnecting at random.** Turned out to be the power supply. [Full story here](docs/case-study-psu.md).
+- **fail2ban that had never banned anyone.** Wrong IP in the logs, a regex that didn't match, and local bans that can't work behind a tunnel. [Full story](docs/case-study-fail2ban-cloudflare.md).
+- **An update script that skipped two services for months.** Two paths without the leading `/`. [Full story](docs/case-study-updater.md).
+- **Pi-hole and libvirt fighting over dnsmasq.** [Full story](docs/case-study-pihole-libvirt.md).
+- **Getting a newsletter out through Proton without being blocked.** SMTP errors 553 and 450, a database start race, and a lot of bounces. [Full story](docs/case-study-listmonk-proton.md).
+- **A site that was down only for me.** Ruling out my server layer by layer until it turned out to be the ISP's routing. [Full story](docs/case-study-isp-routing.md).
 - **A Git tool that connected but couldn't clone anything.** IPv6 MTU problem: small packets went through, big ones just disappeared. Switching to IPv4 fixed it.
 - **A Docker network that overlapped my home network.** Docker gave one compose project `192.168.0.0/20`, which contains my `192.168.x.0/24`. You fix it with `default-address-pools` in `/etc/docker/daemon.json`.
 - **No access to the router**, which is why the whole thing runs on tunnels.
@@ -129,5 +122,6 @@ If you want to use one: copy the folder, `cp .env.example .env`, fill it in, `do
 
 - [ ] **Backups.** I don't really have any yet, just the Minecraft snapshots, and those sit on the same disks. I need to buy another HDD first, then the plan is restic with one local copy and one offsite.
 - [x] ~~A lot of admin ports are still on `0.0.0.0`~~ Done: admin pages are Tailscale-only now ([how](docs/hardening.md))
+- [ ] Stop using `:latest` everywhere
 - [ ] Some kind of alert when a service or disk dies (Uptime Kuma or ntfy)
 - [ ] New case
